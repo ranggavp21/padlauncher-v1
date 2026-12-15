@@ -36,6 +36,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'PADEOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <queries>
                   <intent>
                       <action android:name="android.intent.action.MAIN" />
@@ -46,7 +47,7 @@ jobs:
                   android:label="Launcher iPad"
                   android:icon="@android:drawable/sym_def_app_icon"
                   android:allowBackup="false"
-                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  android:theme="@style/PadTheme">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -71,31 +72,74 @@ jobs:
                           <action android:name="android.service.notification.NotificationListenerService" />
                       </intent-filter>
                   </service>
+                  <receiver
+                      android:name=".AdminRcv"
+                      android:exported="true"
+                      android:permission="android.permission.BIND_DEVICE_ADMIN">
+                      <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+                      <intent-filter>
+                          <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                      </intent-filter>
+                  </receiver>
               </application>
           </manifest>
+          PADEOF
+          mkdir -p app/src/main/res/values app/src/main/res/values-v31 app/src/main/res/drawable app/src/main/res/xml
+          cat > app/src/main/res/values/styles.xml <<'PADEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="PadTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">@drawable/bg_launch</item>
+                  <item name="android:colorBackground">#FF1F5FD6</item>
+                  <item name="android:statusBarColor">@android:color/transparent</item>
+                  <item name="android:navigationBarColor">@android:color/transparent</item>
+              </style>
+          </resources>
+          PADEOF
+          cat > app/src/main/res/values-v31/styles.xml <<'PADEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="PadTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">@drawable/bg_launch</item>
+                  <item name="android:colorBackground">#FF1F5FD6</item>
+                  <item name="android:statusBarColor">@android:color/transparent</item>
+                  <item name="android:navigationBarColor">@android:color/transparent</item>
+                  <item name="android:windowSplashScreenBackground">#FF1F5FD6</item>
+              </style>
+          </resources>
+          PADEOF
+          cat > app/src/main/res/drawable/bg_launch.xml <<'PADEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:angle="315" android:startColor="#FF3A78E8" android:endColor="#FF1747B8" />
+          </shape>
+          PADEOF
+          cat > app/src/main/res/xml/device_admin.xml <<'PADEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-policies>
+                  <force-lock />
+              </uses-policies>
+          </device-admin>
           PADEOF
           mkdir -p app/src/main/assets
           cat > app/src/main/assets/launcher.html <<'PADEOF'
           <!DOCTYPE html>
           <html lang="id"><head><meta charset="utf-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
           <title>Launcher iPad</title>
           <style>
           :root{--cols:6;--is:76px;box-sizing:border-box}
           *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-          html,body{height:100%;margin:0;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:#dbe9ff}
+          html,body{height:100%;margin:0;overflow:hidden;touch-action:pan-x pan-y;overscroll-behavior:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:#dbe9ff}
           body[data-wp=malam]{background:linear-gradient(160deg,#0b1020,#27244d)}
           body[data-wp=senja]{background:linear-gradient(160deg,#ff9a6b,#c13584 55%,#3b2a7a)}
           body[data-wp=hijau]{background:linear-gradient(160deg,#0f766e,#14532d)}
           body:not([data-wp=biru]) #wp{display:none}
-          #wp{position:fixed;inset:0;width:100%;height:100%}
-          .st{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;height:46px;font-weight:600;text-shadow:0 1px 3px rgba(0,20,80,.5)}
-          .st input{width:min(260px,30%);padding:7px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.3);color:#fff;font-size:15px;text-align:center;outline:none;user-select:text}
-          .st input::placeholder{color:rgba(255,255,255,.85)}
-          .st button{border:0;background:rgba(255,255,255,.3);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
-          .pages{position:relative;z-index:1;display:flex;height:calc(100% - 46px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+          #wp{position:fixed;inset:0;width:100%;height:100%;transform:translateZ(0);will-change:transform}
+          .pages{position:relative;z-index:1;display:flex;height:calc(100% - 56px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain;touch-action:pan-x}
           .pages::-webkit-scrollbar{display:none}
-          .page{flex:0 0 100%;scroll-snap-align:start;padding:16px 4vw 150px;overflow:hidden}
+          .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:16px 4vw 150px;overflow:hidden}
           .in{max-width:1100px;margin:0 auto}
           .widgets{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:26px}
           .w{height:156px;min-width:140px;border-radius:26px;background:rgba(255,255,255,.78);backdrop-filter:blur(24px);color:#111;overflow:hidden;box-shadow:0 8px 28px rgba(10,40,120,.18)}
@@ -120,9 +164,7 @@ jobs:
           .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}.dots i.on{background:#fff}
           .dock{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:16px;padding:12px 18px;min-width:120px;min-height:calc(var(--is)*1.05 + 24px);border-radius:36px;background:rgba(255,255,255,.35);backdrop-filter:blur(30px);box-shadow:0 10px 40px rgba(0,30,100,.3)}
           .dock .app{width:auto}.dock .app span{display:none}
-          .done{display:none;position:fixed;z-index:8;top:8px;right:70px;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#111;font-weight:600}.edit .done{display:block}
-          .res{display:none;position:fixed;z-index:6;inset:46px 0 0;padding:16px 4vw;background:rgba(15,40,110,.75);backdrop-filter:blur(30px);overflow:auto}.res.on{display:block}
-          .modal{display:none;position:fixed;inset:0;z-index:9;background:rgba(0,10,40,.45);align-items:center;justify-content:center}.modal.on{display:flex}
+          .done{display:none;position:fixed;z-index:8;top:60px;right:16px;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#111;font-weight:600}.edit .done{display:block}
           .card{width:min(460px,92vw);max-height:88vh;overflow:auto;border-radius:26px;background:#f7f9ff;color:#111;padding:20px;display:flex;flex-direction:column;gap:12px}
           .card h2,.card h3{margin:4px 0}.card label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px}.card input[type=range]{width:52%}
           .card button{border:0;border-radius:14px;padding:13px;font-size:16px;background:#e6ebf6;color:#111}.card .pri{background:#0a84ff;color:#fff}.card .dg{color:#d00}
@@ -133,25 +175,63 @@ jobs:
           .ph{width:62%;height:62%;border-radius:50%;background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#af52de,#ff3b30);-webkit-mask:radial-gradient(circle,transparent 16%,#000 17%);mask:radial-gradient(circle,transparent 16%,#000 17%)}
           .cal{text-align:center;line-height:1;color:#111}.cal i{display:block;font-style:normal;font-size:calc(var(--is)*.15);font-weight:700;color:#ff3b30;margin-bottom:2px}.cal b{font-size:calc(var(--is)*.45);font-weight:300}
           .ic2 svg{width:60%;height:60%}.ic2 .cal b{font-size:20px}.ic2 .cal i{font-size:9px}
-          .di{position:fixed;z-index:50;top:10px;left:50%;transform:translateX(-50%);width:132px;height:36px;border-radius:20px;background:#000;color:#fff;overflow:hidden;transition:width .5s cubic-bezier(.34,1.45,.64,1),height .5s cubic-bezier(.34,1.45,.64,1),border-radius .5s;box-shadow:0 4px 20px rgba(0,0,0,.35)}
-          .di.hide{display:none}.di.n{width:min(430px,92vw);height:80px;border-radius:40px}.di.l{width:min(460px,94vw);height:min(440px,72vh);border-radius:34px}
-          .di .dot{position:absolute;right:14px;top:13px;width:10px;height:10px;border-radius:50%;background:#ff9f0a;display:none}.di.u .dot{display:block}.di.n .dot{display:none}
-          .di .row{display:flex;gap:12px;align-items:center;padding:0 18px;height:80px;opacity:0;transition:opacity .25s}.di.n .row{opacity:1;transition-delay:.18s}.di.l .row{display:none}
-          .ic2{width:46px;height:46px;border-radius:11px;overflow:hidden;flex:0 0 auto;background:#222;display:grid;place-items:center;font-size:24px}.ic2 img{width:100%;height:100%}
-          .di .tx{min-width:0;flex:1}.di .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.di .tx span{display:block;font-size:13px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-          .di .lst{display:none;padding:14px;overflow:auto;height:100%}.di.l .lst{display:block}
+          .st{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 28px 0;height:56px;font-weight:600;font-size:16px;text-shadow:0 1px 3px rgba(0,20,80,.5);touch-action:none}
+          .st .l,.st .r{flex:1;display:flex;align-items:center;gap:7px;height:36px}.st .r{justify-content:flex-end}
+          .st svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,20,80,.4))}
+          #net,#bat{display:flex;align-items:center;gap:5px}.bt{font-size:12px;font-weight:700}
+          .zm{position:fixed;margin:0;z-index:40;pointer-events:none;transform:none;transition:left .3s cubic-bezier(.3,.7,.2,1),top .3s cubic-bezier(.3,.7,.2,1),width .3s cubic-bezier(.3,.7,.2,1),height .3s cubic-bezier(.3,.7,.2,1),border-radius .3s,opacity .3s .05s}
+          .back .pages,.back .dots{animation:bk .32s cubic-bezier(.2,.8,.2,1)}.back .dock{animation:bkd .32s cubic-bezier(.2,.8,.2,1)}
+          @keyframes bk{from{transform:scale(1.07);opacity:.45}to{transform:none;opacity:1}}
+          @keyframes bkd{from{transform:translateX(-50%) scale(1.07);opacity:.45}to{transform:translateX(-50%);opacity:1}}
+          .modal{display:flex;position:fixed;inset:0;z-index:9;background:rgba(0,10,40,.45);align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}.modal.on{opacity:1;visibility:visible;transition:opacity .22s}
+          .modal .card{transform:scale(.94) translateY(12px);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}.modal.on .card{transform:none}
+          #cc{position:fixed;inset:0;z-index:55;display:flex;justify-content:center;align-items:flex-start;padding-top:60px;background:rgba(0,10,40,.35);opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}#cc.on{opacity:1;visibility:visible;transition:opacity .22s}
+          .ccp{width:min(520px,94vw);max-height:calc(100% - 80px);overflow:auto;border-radius:30px;padding:16px;background:rgba(40,52,92,.62);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);transform:translateY(-24px) scale(.96);transition:transform .3s cubic-bezier(.2,.9,.3,1.15);display:flex;flex-direction:column;gap:14px}#cc.on .ccp{transform:none}
+          .ccp input{width:100%;padding:11px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;font-size:16px;outline:none;user-select:text}.ccp input::placeholder{color:rgba(255,255,255,.8)}
+          .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+          .tl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:0;border-radius:20px;background:rgba(255,255,255,.2);color:#fff;font-size:12px}.tl b{font-size:26px;font-weight:400}.tl:active{background:rgba(255,255,255,.35)}
+          #cc.srch .tiles{display:none}#cc:not(.srch) #rg{display:none}
+          #lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;padding:10vh 20px 0;background:rgba(8,16,48,.38);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);transform:translateY(-100%);transition:transform .4s cubic-bezier(.3,.8,.3,1),visibility 0s .4s;visibility:hidden;text-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none}
+          #lock.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.3,.8,.3,1)}#lock.drag{transition:none}
+          #lock .ld{font-size:20px;font-weight:600;opacity:.92;margin-top:2vh}
+          #lock .lt{font-size:min(26vw,108px);font-weight:700;line-height:1.05;letter-spacing:-2px}
+          #lock .ln{width:min(440px,100%);margin-top:4vh;display:flex;flex-direction:column;gap:10px;overflow:hidden;max-height:42vh}
+          #lock .ln .it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:20px;background:rgba(255,255,255,.22)}
+          #lock .ln button{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:12px;padding:8px 12px;font-size:16px}
+          #lock .lh{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:14px;opacity:.85}#lock .lh i{display:block;width:134px;height:5px;border-radius:3px;background:#fff;margin:10px auto 0}
+          .ic2{width:46px;height:46px;border-radius:11px;overflow:hidden;flex:0 0 auto;background:#222 center/cover no-repeat;display:grid;place-items:center;font-size:24px}.ic2 img{width:100%;height:100%}
+          .tx{min-width:0;flex:1}.tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx span{display:block;font-size:13px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .di{position:fixed;z-index:70;top:10px;left:50%;transform:translateX(-50%);width:132px;height:36px;border-radius:20px;background:#000;color:#fff;overflow:hidden;transition:width .45s cubic-bezier(.32,1.3,.5,1),height .45s cubic-bezier(.32,1.3,.5,1),border-radius .45s;box-shadow:0 4px 20px rgba(0,0,0,.35);will-change:width,height}
+          .di.hide{display:none}
+          .di.p{width:196px}.di.n{width:min(430px,92vw);height:80px;border-radius:40px}.di.m{width:min(440px,94vw);height:176px;border-radius:38px}.di.l{width:min(460px,94vw);height:min(460px,74vh);border-radius:34px}
+          .di>div{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none;transition:opacity .15s}
+          .di.p .mini,.di.n .row,.di.m .mp,.di.l .lst{opacity:1;pointer-events:auto;transition:opacity .25s .16s}
+          .di .dot{position:absolute;left:50%;margin-left:-5px;top:13px;width:10px;height:10px;border-radius:50%;background:#ff9f0a;display:none}.di.u .dot{display:block}.di.n .dot,.di.m .dot,.di.l .dot{display:none}
+          .mini{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+          .mini .a{width:24px;height:24px;border-radius:7px;background:#222 center/cover no-repeat;display:grid;place-items:center;font-size:14px}
+          .eq{display:flex;gap:2px;align-items:flex-end;height:14px;flex:0 0 auto}.eq i{width:3px;height:3px;background:#30d158;border-radius:2px}
+          .di.pl .eq i{animation:eq .8s infinite ease-in-out}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+          @keyframes eq{0%,100%{height:3px}50%{height:14px}}
+          .di .row{display:flex;gap:12px;align-items:center;padding:0 18px;height:80px}
+          .mp{height:176px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+          .mh{display:flex;gap:12px;align-items:center}.mh .art{width:56px;height:56px;border-radius:12px;background:#222 center/cover no-repeat;flex:0 0 auto;display:grid;place-items:center;font-size:26px}
+          .mh .bl{background:none;border:0;color:#fff;font-size:18px;padding:4px}
+          .pr{display:flex;align-items:center;gap:8px;font-size:11px;color:#aaa}.pr .bar{flex:1;height:6px;border-radius:3px;background:#333;overflow:hidden;position:relative}.pr .bar i{display:block;height:100%;width:0;background:#fff}
+          .ct{display:flex;justify-content:center;align-items:center;gap:34px}.ct button{background:none;border:0;color:#fff;font-size:26px;padding:0 6px}.ct .pp{font-size:32px}
+          .di .lst{bottom:0;display:block;padding:14px;overflow:auto}
           .lst .it{display:flex;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid #222}
           .lst button{background:#222;border:0;color:#fff;border-radius:12px;padding:8px 12px}.lst .em{color:#888;text-align:center;padding:30px 0}
+          #lock .tx span{color:rgba(255,255,255,.85)}
           </style></head>
           <body data-wp="biru">
           <svg id="wp" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe2ff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="1600" height="1000" fill="url(#bg)"/><g filter="url(#bl)"><path d="M0 0H1000C860 220 560 330 0 640Z" fill="#2a63e0"/><path d="M0 0H720C580 170 320 270 0 460Z" fill="#1747b8"/><path d="M1600 0V520C1400 470 1240 260 1290 0Z" fill="#3b82f6" opacity=".85"/><path d="M-50 800C400 740 900 480 1250 -20" fill="none" stroke="#fff" stroke-width="130" opacity=".9"/><path d="M200 1050C700 900 1200 800 1650 520V1050Z" fill="#8db8ff" opacity=".55"/></g></svg>
           <div id="bgimg"></div><div id="dim"></div>
-          <div class="st"><input id="q" type="search" placeholder="🔍 Cari aplikasi" autocomplete="off"><span><span id="tm"></span> <button id="gear">⚙</button></span></div>
+          <div class="st" id="st"><div class="l"><span id="tm"></span></div><div class="r" id="str"><span id="net"></span><span id="bat"></span></div></div>
           <button class="done" id="done">Selesai</button>
           <div class="pages" id="pages"></div>
           <div class="dots" id="dots"></div>
           <div class="dock" id="dock"></div>
-          <div class="res" id="res"><div class="grid" id="rg"></div></div>
+          <div id="cc"><div class="ccp"><input id="q" type="search" placeholder="🔍 Cari aplikasi" autocomplete="off"><div class="tiles"><button class="tl" id="t_lock"><b>🔒</b>Kunci layar</button><button class="tl" id="t_set"><b>⚙️</b>Pengaturan</button><button class="tl" id="t_edit"><b>✏️</b>Susun ikon</button><button class="tl" id="t_sys"><b>📱</b>Sistem</button></div><div class="grid" id="rg"></div></div></div>
           <div class="modal" id="menu"><div class="card"><h3 id="mt"></h3><button id="m1">Info aplikasi</button><button id="m4"></button><button id="m3">Sembunyikan dari layar</button><button class="dg" id="m2">Copot pemasangan</button><button id="mx">Batal</button></div></div>
           <div class="modal" id="set"><div class="card"><h2>Pengaturan Launcher</h2>
           <label>Ukuran ikon<input type="range" id="s_is" min="52" max="104"></label>
@@ -164,23 +244,26 @@ jobs:
           <label>Dynamic Island<input type="checkbox" id="s_di"></label>
           <div id="nstat" style="font-size:14px;color:#555"></div><button id="b_nacc">Izinkan akses notifikasi</button>
           <label>Ikon sistem gaya iOS<input type="checkbox" id="s_ios"></label>
-          <label>Sembunyikan status bar<input type="checkbox" id="s_fs"></label>
+          <label>Sembunyikan status bar sistem<input type="checkbox" id="s_fs"></label><label>Lock screen saat layar mati<input type="checkbox" id="s_al"></label><label>Kunci sistem sungguhan<input type="checkbox" id="s_sl"></label><div id="astat" style="font-size:14px;color:#555"></div><button id="b_adm">Aktifkan Device Admin</button>
           <label>Tampilkan nama aplikasi<input type="checkbox" id="s_lb"></label>
           <label>Tampilkan widget<input type="checkbox" id="s_wg"></label>
           <button id="b_edit">Susun &amp; edit ikon</button><button id="b_home">Jadikan launcher default</button><button id="b_sys">Pengaturan sistem</button>
           <h3>Aplikasi tersembunyi</h3><div id="hl"></div>
           <button class="dg" id="b_reset">Reset tata letak</button><button class="pri" id="b_close">Tutup</button></div></div>
-          <div class="di" id="di"><i class="dot"></i><div class="row" id="dr"></div><div class="lst" id="dl"></div></div>
+          <div class="di" id="di"><i class="dot"></i><div class="mini" id="mi"><span class="a" id="mia"></span><span class="eq"><i></i><i></i><i></i></span></div><div class="row" id="dr"></div><div class="mp" id="mp"><div class="mh"><div class="art" id="mpa"></div><div class="tx"><b id="mpt"></b><span id="mps"></span></div><span class="eq"><i></i><i></i><i></i></span><button class="bl" id="mpb">🔔</button></div><div class="pr"><span id="mpc">0:00</span><div class="bar" id="mpr"><i id="mpf"></i></div><span id="mpd">0:00</span></div><div class="ct"><button id="mpp0"></button><button class="pp" id="mpp"></button><button id="mpn"></button></div></div><div class="lst" id="dl"></div></div>
+          <div id="lock"><div class="ld" id="lkd"></div><div class="lt" id="lkt"></div><div class="ln" id="lkn"></div><div class="lh">Geser ke atas untuk membuka<i></i></div></div>
           <script>
           var $=function(i){return document.getElementById(i)};
           var DEMO=[["YouTube","▶️"],["WhatsApp","💬"],["Chrome","🌐"],["Kamera","📷"],["Galeri","🖼️"],["Musik","🎵"],["Catatan","📝"],["Jam","⏰"],["Kalkulator","🧮"],["Peta","🗺️"],["Mail","✉️"],["File","📁"],["Game","🎮"],["Toko","🛍️"]].map(function(a){return {pkg:"demo."+a[0],name:a[0],icon:a[1]}});
-          var DEF={order:[],dock:[],hidden:{},cols:6,is:76,rows:5,labels:1,widgets:1,wp:"biru",di:0,dim:0,bl:0,island:1,ios:1,full:0};
+          var DEF={order:[],dock:[],hidden:{},cols:6,is:76,rows:5,labels:1,widgets:1,wp:"biru",di:0,dim:0,bl:0,island:1,ios:1,full:1,autolock:0,syslock:0};
           var cfg=Object.assign({},DEF);try{Object.assign(cfg,JSON.parse(localStorage.getItem("cfg")||"{}"))}catch(e){}
           var APPS=[];
           function save(){try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch(e){}}
           function byPkg(p){return APPS.filter(function(a){return a.pkg===p})[0]}
-          function refreshApps(){
-            try{APPS=window.Android?JSON.parse(Android.getApps()):DEMO}catch(e){APPS=DEMO}
+          var verSeen=-2,pgI=-1;
+          function refreshApps(force){
+            if(window.Android&&!force){try{if(Android.ver()===verSeen&&APPS.length)return}catch(e){}}
+            try{APPS=window.Android?JSON.parse(Android.getApps()):DEMO;if(window.Android)verSeen=Android.ver()}catch(e){APPS=DEMO}
             var k={};APPS.forEach(function(a){k[a.pkg]=1});
             cfg.order=cfg.order.filter(function(p){return k[p]});cfg.dock=cfg.dock.filter(function(p){return k[p]});
             APPS.forEach(function(a){if(cfg.order.indexOf(a.pkg)<0&&cfg.dock.indexOf(a.pkg)<0)cfg.order.push(a.pkg)});
@@ -208,18 +291,24 @@ jobs:
               if(n==0&&cfg.widgets)w.appendChild(W());
               var g=document.createElement("div");g.className="grid";list.slice(i,i+cap).forEach(function(a){g.appendChild(tile(a))});
               w.appendChild(g);p.appendChild(w);pg.appendChild(p);i+=cap;n++}
-            var d=$("dots");d.innerHTML="";for(var k=0;k<n;k++)d.appendChild(document.createElement("i"));d.firstChild.className="on";
+            pgI=-1;var d=$("dots");d.innerHTML="";for(var k=0;k<n;k++)d.appendChild(document.createElement("i"));d.firstChild.className="on";
             var dk=$("dock");dk.innerHTML="";cfg.dock.map(byPkg).filter(Boolean).forEach(function(a){dk.appendChild(tile(a))});
             tick()}
           function tick(){var t=new Date(),s=t.getSeconds(),m=t.getMinutes(),h=t.getHours();
             function rot(id,d){var e=$(id);if(e)e.setAttribute("transform","rotate("+d+" 50 50)")}
             rot("sh",s*6);rot("mh",m*6+s/10);rot("hh",(h%12)*30+m/2);
             $("tm").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);
+            if($("lkt")){$("lkt").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);$("lkd").textContent=t.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})}
             if($("dw")){$("dw").textContent=t.toLocaleDateString("id-ID",{weekday:"long"}).toUpperCase();$("dn").textContent=t.getDate();$("dm").textContent=t.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}}
           setInterval(tick,1000);
           function editing(){return document.body.classList.contains("edit")}
           function edit(v){document.body.classList.toggle("edit",v)}
-          function launch(p){if(window.Android)Android.launch(p);$("q").value="";$("res").classList.remove("on")}
+          function launch(p,el){if(window.Android)Android.launch(p);
+            if(el&&!editing()){try{var ic=el.querySelector(".ic"),r=ic.getBoundingClientRect(),z=ic.cloneNode(true);z.className="ic zm";
+              z.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;background:"+(ic.style.background||"#fff");document.body.appendChild(z);
+              requestAnimationFrame(function(){requestAnimationFrame(function(){z.style.left="0px";z.style.top="0px";z.style.width="100vw";z.style.height="100vh";z.style.borderRadius="0";z.style.opacity="0"})});
+              setTimeout(function(){z.remove()},420)}catch(e){}}
+            closeCC()}
           var cur=null;
           function openMenu(p){var a=byPkg(p);cur=p;$("mt").textContent=a.name;
             $("m4").textContent=cfg.dock.indexOf(p)<0?"Pindahkan ke dock":"Pindahkan ke layar utama";$("menu").classList.add("on")}
@@ -244,7 +333,7 @@ jobs:
           document.addEventListener("pointerup",function(e){if(!D)return;var d=D;D=null;clearTimeout(d.t);
             if(d.drag){d.g.remove();drop(d,e.clientX,e.clientY);return}
             if(d.long)return;
-            if(editing())openMenu(d.a.dataset.pkg);else launch(d.a.dataset.pkg)});
+            if(editing())openMenu(d.a.dataset.pkg);else launch(d.a.dataset.pkg,d.a)});
           function drop(d,x,y){var t=document.elementFromPoint(x,y),tg=t&&t.closest(".app"),inDock=t&&t.closest("#dock"),pkg=d.a.dataset.pkg;
             if(tg===d.a)return render();
             if(inDock&&cfg.dock.length>=7&&cfg.dock.indexOf(pkg)<0)return render();
@@ -252,20 +341,20 @@ jobs:
             var L=inDock?cfg.dock:cfg.order,i=tg?L.indexOf(tg.dataset.pkg):-1;
             if(i<0)L.push(pkg);else L.splice(i,0,pkg);
             save();render()}
-          $("pages").onscroll=function(){var i=Math.round(this.scrollLeft/this.clientWidth);[].forEach.call($("dots").children,function(n,k){n.className=k===i?"on":""})};
+          var raf=0;$("pages").onscroll=function(){if(raf)return;var el=this;raf=requestAnimationFrame(function(){raf=0;var i=Math.round(el.scrollLeft/el.clientWidth);if(i===pgI)return;pgI=i;[].forEach.call($("dots").children,function(n,k){n.className=k===i?"on":""})})};
           $("done").onclick=function(){edit(false)};
           $("q").oninput=function(){var s=this.value.toLowerCase().trim(),rg=$("rg");rg.innerHTML="";
-            if(!s)return $("res").classList.remove("on");$("res").classList.add("on");
+            $("cc").classList.toggle("srch",!!s);if(!s)return;
             APPS.forEach(function(a){if(!cfg.hidden[a.pkg]&&a.name.toLowerCase().indexOf(s)>-1)rg.appendChild(tile(a))})};
-          function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});$("res").classList.remove("on");$("q").value="";edit(false);collapse();$("pages").scrollTo({left:0,behavior:"smooth"})}
-          function onBack(){goHome()}
-          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_dim").value=cfg.dim;$("s_bl").value=cfg.bl;$("s_di").checked=!!cfg.island;$("s_ios").checked=!!cfg.ios;$("s_fs").checked=!!cfg.full;$("nstat").textContent=(window.Android&&Android.hasNotifAccess())?"Akses notifikasi: aktif ✓":"Akses notifikasi: belum aktif";$("s_lb").checked=!!cfg.labels;$("s_wg").checked=!!cfg.widgets;
+          function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});closeCC();edit(false);collapse();$("pages").scrollTo({left:0,behavior:"smooth"})}
+          function onBack(){if($("lock").classList.contains("on"))return;goHome()}
+          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_dim").value=cfg.dim;$("s_bl").value=cfg.bl;$("s_di").checked=!!cfg.island;$("s_ios").checked=!!cfg.ios;$("s_fs").checked=!!cfg.full;$("nstat").textContent=(window.Android&&Android.hasNotifAccess())?"Akses notifikasi: aktif ✓":"Akses notifikasi: belum aktif";$("s_lb").checked=!!cfg.labels;$("s_al").checked=!!cfg.autolock;$("s_sl").checked=!!cfg.syslock;adminStat();$("s_wg").checked=!!cfg.widgets;
             var h=$("hl");h.innerHTML="";var ks=Object.keys(cfg.hidden).filter(function(p){return byPkg(p)});
             if(!ks.length)h.textContent="Tidak ada.";
             ks.forEach(function(p){var r=document.createElement("div");r.className="hl";var s=document.createElement("span");s.textContent=byPkg(p).name;var b=document.createElement("button");b.textContent="Tampilkan";
               b.onclick=function(){delete cfg.hidden[p];save();render();openSet()};r.appendChild(s);r.appendChild(b);h.appendChild(r)});
             $("set").classList.add("on")}
-          $("gear").onclick=openSet;$("b_close").onclick=function(){$("set").classList.remove("on")};
+          $("b_close").onclick=function(){$("set").classList.remove("on")};
           $("s_is").oninput=function(){cfg.is=+this.value;document.documentElement.style.setProperty("--is",cfg.is+"px");save()};
           $("s_cols").onchange=function(){cfg.cols=+this.value;save();render()};
           $("s_rows").onchange=function(){cfg.rows=+this.value;save();render()};
@@ -275,7 +364,7 @@ jobs:
           $("b_edit").onclick=function(){$("set").classList.remove("on");edit(true)};
           $("b_home").onclick=function(){if(window.Android)Android.homeSettings()};
           $("b_sys").onclick=function(){if(window.Android)Android.systemSettings()};
-          $("b_reset").onclick=function(){cfg=Object.assign({},DEF,{hidden:{},order:[],dock:[]});save();$("set").classList.remove("on");refreshApps()};
+          $("b_reset").onclick=function(){cfg=Object.assign({},DEF,{hidden:{},order:[],dock:[]});save();$("set").classList.remove("on");refreshApps(1)};
           function S(p,f){return '<svg viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
           var GR={gr:"linear-gradient(#5be584,#0a9a3f)",bl:"linear-gradient(#4aa3ff,#1a5fe0)",or:"linear-gradient(#ffb347,#ff7a00)",pk:"linear-gradient(#ff7ab6,#e0245e)",gy:"linear-gradient(#a3a8b3,#5a606b)",bk:"linear-gradient(#3a3a3c,#000)",ye:"linear-gradient(#ffe066,#f5b800)",wh:"linear-gradient(#fff,#eef1f6)",sk:"linear-gradient(#5ac8fa,#0a84ff)"};
           var IOS=[
@@ -312,30 +401,125 @@ jobs:
           $("s_ios").onchange=function(){cfg.ios=this.checked?1:0;save();render()};
           $("s_fs").onchange=function(){cfg.full=this.checked?1:0;save();applyWp()};
           $("b_nacc").onclick=function(){if(window.Android)Android.notifAccess()};
-          var NT=[],unread=0,itm=null,isl=$("di");
+          var NT=[],unread=0,itm=null,isl=$("di"),M=null,IS="";
+          function setI(s){IS=s;var c="di";if(s)c+=" "+s;else if(M)c+=" p";if(M&&M.playing)c+=" pl";if(unread&&s!=="l"&&s!=="m")c+=" u";if(!cfg.island)c+=" hide";isl.className=c}
           function mkIc(pkg){var a=byPkg(pkg),o=(a&&cfg.ios)?iosIcon(a):null,d=document.createElement("div");d.className="ic2";
             d.innerHTML=o?o.h:(a?(a.icon.indexOf("data:")==0?'<img src="'+a.icon+'">':a.icon):"🔔");if(o)d.style.background=o.bg;return d}
-          function txt(n,withApp){var t=document.createElement("div");t.className="tx";var b=document.createElement("b"),s=document.createElement("span"),a=byPkg(n.pkg);
-            b.textContent=(withApp&&a?a.name+" · ":"")+(n.title||(a&&!withApp?a.name:""));s.textContent=n.text||"";t.appendChild(b);t.appendChild(s);return t}
-          function collapse(){clearTimeout(itm);isl.className="di"+(unread?" u":"")}
-          function onNotif(n){if(!cfg.island)return;NT=NT.filter(function(x){return x.key!==n.key});NT.unshift(n);NT=NT.slice(0,30);unread++;
-            if(isl.classList.contains("l")){renderList();return}
-            var r=$("dr");r.innerHTML="";r.appendChild(mkIc(n.pkg));r.appendChild(txt(n,0));
-            isl.className="di n u";isl.dataset.k=n.key;clearTimeout(itm);itm=setTimeout(collapse,4500)}
-          function onNotifRemoved(k){NT=NT.filter(function(x){return x.key!==k});unread=Math.min(unread,NT.length);
-            if(isl.classList.contains("l"))renderList();else if(!isl.classList.contains("n"))collapse()}
+          function txt(n,withApp){var t=document.createElement("div");t.className="tx";var b=document.createElement("b"),s=document.createElement("span"),a=byPkg(n.pkg),nm=a?a.name:"";
+            b.textContent=withApp?(n.title?(nm?nm+" · ":"")+n.title:nm):(n.title||nm);s.textContent=n.text||"";t.appendChild(b);t.appendChild(s);return t}
+          function collapse(){clearTimeout(itm);setI("")}
+          function liveN(){return NT.filter(function(n){return !n.ongoing})}
+
+          /* ---------- Notifikasi: semua masuk ke Dynamic Island ---------- */
+          function onNotif(n,quiet){var i=-1;NT.forEach(function(x,k){if(x.key===n.key)i=k});
+            if(n.ongoing||quiet){if(i>=0)NT[i]=n;else NT.push(n);if(IS==="l")renderList();renderLock();return}
+            if(i>=0)NT.splice(i,1);NT.unshift(n);NT=NT.slice(0,40);unread++;renderLock();
+            if(!cfg.island)return;
+            if(IS==="l"){renderList();return}
+            var r=$("dr");r.innerHTML="";r.appendChild(mkIc(n.pkg));r.appendChild(txt(n,0));isl.dataset.k=n.key;setI("n");clearTimeout(itm);itm=setTimeout(collapse,4500)}
+          function onNotifRemoved(k){NT=NT.filter(function(x){return x.key!==k});unread=Math.min(unread,liveN().length);renderLock();
+            if(IS==="l")renderList();else if(IS==="n"&&isl.dataset.k===k)collapse();else setI(IS)}
+          function openN(n){if(window.Android)Android.openNotif(n.key);onNotifRemoved(n.key)}
+          function syncNotifs(init){if(!window.Android)return;try{var a=JSON.parse(Android.getNotifs()),k={};
+            a.forEach(function(n){k[n.key]=1;if(!NT.some(function(x){return x.key===n.key})){onNotif(n,1);if(!n.ongoing&&!init)unread++}});
+            NT=NT.filter(function(x){return k[x.key]});setI(IS);if(IS==="l")renderList();renderLock()}catch(e){}}
+
+          /* ---------- Media (YouTube, musik, dll) ---------- */
+          function mc(c,a){if(window.Android)Android.mediaCmd(c,a||0)}
+          function artCss(el){var has=M&&M.art;el.style.backgroundImage=has?'url("'+M.art+'")':"";el.textContent=has?"":"🎵"}
+          function fm(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+          function paintM(){if(!M)return;artCss($("mia"));artCss($("mpa"));$("mpt").textContent=M.title;var ap=byPkg(M.pkg);$("mps").textContent=M.artist||(ap?ap.name:"");
+            $("mpp").textContent=M.playing?"⏸︎":"▶︎";$("mpp0").textContent="⏮︎";$("mpn").textContent="⏭︎";mtick()}
+          function mtick(){if(!M||IS!=="m")return;var p=M.pos+(M.playing?(Date.now()-M.t)*(M.speed||1):0);if(M.dur>0)p=Math.min(p,M.dur);
+            $("mpc").textContent=fm(p);$("mpd").textContent=M.dur>0?fm(M.dur):"--:--";$("mpf").style.width=(M.dur>0?100*p/M.dur:0)+"%"}
+          setInterval(mtick,500);
+          function onMedia(m){M=m||null;if(M)M.t=Date.now();paintM();if(IS==="m"&&!M)collapse();else setI(IS);if(IS==="l")renderList();renderLock()}
+          function syncMedia(){if(!window.Android)return;try{onMedia(JSON.parse(Android.getMedia()))}catch(e){}}
+          $("mpp").onclick=function(e){e.stopPropagation();mc(M&&M.playing?"pause":"play")};
+          $("mpp0").onclick=function(e){e.stopPropagation();mc("prev")};
+          $("mpn").onclick=function(e){e.stopPropagation();mc("next")};
+          $("mpb").onclick=function(e){e.stopPropagation();renderList();setI("l")};
+          $("mpa").onclick=function(e){e.stopPropagation();if(M&&window.Android)Android.launch(M.pkg)};
+          $("mpr").onclick=function(e){e.stopPropagation();if(!M||!M.dur)return;var r=this.getBoundingClientRect();mc("seek",Math.round(M.dur*(e.clientX-r.left)/r.width))};
+
+          /* ---------- Daftar notifikasi di island ---------- */
           function renderList(){var l=$("dl");l.innerHTML="";
-            if(!NT.length){var e=document.createElement("div");e.className="em";e.textContent="Tidak ada notifikasi";l.appendChild(e)}
-            NT.slice(0,10).forEach(function(n){var it=document.createElement("div");it.className="it";it.appendChild(mkIc(n.pkg));it.appendChild(txt(n,1));
+            if(M){var mr=document.createElement("div");mr.className="it";var ma=document.createElement("div");ma.className="ic2";artCss(ma);
+              var mt=document.createElement("div");mt.className="tx";mt.innerHTML="<b></b><span></span>";mt.firstChild.textContent=M.title;mt.lastChild.textContent=M.artist||"";
+              mr.appendChild(ma);mr.appendChild(mt);var pb=document.createElement("button");pb.textContent=M.playing?"⏸︎":"▶︎";
+              pb.onclick=function(ev){ev.stopPropagation();mc(M.playing?"pause":"play")};mr.appendChild(pb);
+              mr.onclick=function(ev){ev.stopPropagation();setI("m");mtick()};l.appendChild(mr)}
+            if(!NT.length&&!M){var e=document.createElement("div");e.className="em";e.textContent="Tidak ada notifikasi";l.appendChild(e)}
+            NT.forEach(function(n){var it=document.createElement("div");it.className="it";it.appendChild(mkIc(n.pkg));it.appendChild(txt(n,1));
               var x=document.createElement("button");x.textContent="✕";x.onclick=function(ev){ev.stopPropagation();if(window.Android)Android.dismiss(n.key);onNotifRemoved(n.key)};it.appendChild(x);
-              it.onclick=function(){if(window.Android){Android.dismiss(n.key);Android.launch(n.pkg)}onNotifRemoved(n.key);collapse()};l.appendChild(it)});
-            if(NT.length){var c=document.createElement("button");c.style.cssText="width:100%;margin-top:10px";c.textContent="Hapus semua";c.onclick=function(ev){ev.stopPropagation();if(window.Android)Android.dismissAll();NT=[];unread=0;collapse()};l.appendChild(c)}}
-          isl.onclick=function(){if(isl.classList.contains("l"))return;
-            if(isl.classList.contains("n")){var n=NT.filter(function(x){return x.key===isl.dataset.k})[0];if(n&&window.Android)Android.launch(n.pkg);unread=Math.max(0,unread-1);collapse();return}
-            unread=0;renderList();clearTimeout(itm);isl.className="di l"};
-          document.addEventListener("pointerdown",function(e){if(isl.classList.contains("l")&&!e.target.closest("#di"))collapse()},true);
-          try{if(window.Android)NT=JSON.parse(Android.getNotifs())}catch(e){}
-          if(!window.Android)setTimeout(function(){onNotif({key:"d1",pkg:"demo.WhatsApp",title:"Budi",text:"Sudah sampai mana?"})},2500);
+              it.onclick=function(){openN(n);collapse()};l.appendChild(it)});
+            if(liveN().length){var c=document.createElement("button");c.style.cssText="width:100%;margin-top:10px";c.textContent="Hapus semua";
+              c.onclick=function(ev){ev.stopPropagation();if(window.Android)Android.dismissAll();NT=NT.filter(function(n){return n.ongoing});unread=0;renderList();renderLock();setI(IS)};l.appendChild(c)}}
+          isl.onclick=function(){if(IS==="l"||IS==="m")return;
+            if(IS==="n"){var n=NT.filter(function(x){return x.key===isl.dataset.k})[0];unread=Math.max(0,unread-1);if(n)openN(n);collapse();return}
+            clearTimeout(itm);
+            if(unread||!M){unread=0;renderList();setI("l")}else{setI("m");mtick()}};
+          document.addEventListener("pointerdown",function(e){if((IS==="l"||IS==="m")&&!e.target.closest("#di"))collapse()},true);
+
+          /* ---------- Lock screen ---------- */
+          var LK=$("lock"),ls=null;
+          function renderLock(){if(!LK.classList.contains("on"))return;var l=$("lkn");l.innerHTML="";
+            if(M){var c=document.createElement("div");c.className="it";var a=document.createElement("div");a.className="ic2";artCss(a);c.appendChild(a);
+              var t=document.createElement("div");t.className="tx";t.innerHTML="<b></b><span></span>";t.firstChild.textContent=M.title;t.lastChild.textContent=M.artist||"";c.appendChild(t);
+              var b=document.createElement("button");b.textContent=M.playing?"⏸︎":"▶︎";b.onclick=function(e){e.stopPropagation();mc(M.playing?"pause":"play")};c.appendChild(b);l.appendChild(c)}
+            liveN().slice(0,5).forEach(function(n){var it=document.createElement("div");it.className="it";it.appendChild(mkIc(n.pkg));it.appendChild(txt(n,1));
+              it.onclick=function(){unlock();openN(n)};l.appendChild(it)})}
+          function showLock(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});closeCC();edit(false);collapse();tick();LK.style.transform="";LK.classList.remove("drag");LK.classList.add("on");renderLock()}
+          function unlock(){LK.classList.remove("drag");LK.classList.remove("on");LK.style.transform=""}
+          LK.addEventListener("pointerdown",function(e){ls={y:e.clientY,t:Date.now(),dy:0};LK.classList.add("drag")});
+          LK.addEventListener("pointermove",function(e){if(!ls)return;ls.dy=Math.min(0,e.clientY-ls.y);LK.style.transform="translateY("+ls.dy+"px)"});
+          function lend(){if(!ls)return;var d=ls;ls=null;var v=-d.dy/Math.max(1,Date.now()-d.t);LK.classList.remove("drag");
+            if(-d.dy>innerHeight*.18||(-d.dy>40&&v>.5))unlock();else LK.style.transform=""}
+          LK.addEventListener("pointerup",lend);LK.addEventListener("pointercancel",lend);
+          function doLock(){closeCC();if(cfg.syslock&&window.Android&&Android.hasAdmin()){Android.lockNow();return}showLock()}
+          function onScreenOff(){if(cfg.autolock)showLock()}
+          function adminStat(){var ok=!!(window.Android&&Android.hasAdmin());$("astat").textContent=ok?"Device Admin: aktif ✓":"Device Admin: belum aktif";$("b_adm").textContent=ok?"Nonaktifkan Device Admin":"Aktifkan Device Admin"}
+          $("b_adm").onclick=function(){if(!window.Android)return;if(Android.hasAdmin()){Android.dropAdmin();setTimeout(adminStat,400)}else Android.askAdmin()};
+          $("s_al").onchange=function(){cfg.autolock=this.checked?1:0;save()};
+          $("s_sl").onchange=function(){cfg.syslock=this.checked?1:0;save()};
+
+          /* ---------- Control center (geser turun dari status bar) ---------- */
+          var CC=$("cc"),sd=null;
+          function openCC(){CC.classList.add("on")}
+          function closeCC(){CC.classList.remove("on");CC.classList.remove("srch");$("q").value="";$("q").blur()}
+          CC.addEventListener("pointerdown",function(e){if(e.target===CC)closeCC()});
+          $("t_lock").onclick=doLock;
+          $("t_set").onclick=function(){closeCC();openSet()};
+          $("t_edit").onclick=function(){closeCC();edit(true)};
+          $("t_sys").onclick=function(){if(window.Android)Android.systemSettings()};
+          $("st").addEventListener("pointerdown",function(e){sd={x:e.clientX,y:e.clientY,r:!!e.target.closest(".r")}});
+          document.addEventListener("pointermove",function(e){if(sd&&e.clientY-sd.y>26){sd=null;openCC()}});
+          document.addEventListener("pointerup",function(){if(sd&&sd.r){sd=null;openCC()}else sd=null});
+          document.addEventListener("pointercancel",function(){sd=null});
+
+          /* ---------- Status bar gaya iOS ---------- */
+          function paintSt(s){var n=$("net"),b=$("bat");
+            var W='<svg width="18" height="13" viewBox="0 0 18 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.5a11 11 0 0115 0"/><path d="M4.5 7.7a6.8 6.8 0 019 0"/><circle cx="9" cy="11" r="1.3" fill="#fff" stroke="none"/></svg>';
+            var C='<svg width="19" height="13" viewBox="0 0 19 13" fill="#fff"><rect x="0" y="8" width="3.4" height="5" rx="1"/><rect x="5" y="5.5" width="3.4" height="7.5" rx="1"/><rect x="10" y="3" width="3.4" height="10" rx="1"/><rect x="15" y="0" width="3.4" height="13" rx="1"/></svg>';
+            n.innerHTML=s.net==="wifi"||s.net==="other"?W:s.net==="cell"?C:"";
+            var p=Math.max(0,Math.min(100,s.bat||0)),col=s.chg?"#34c759":(p<=20?"#ff3b30":"#fff");
+            b.innerHTML='<span class="bt">'+p+'%</span><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#fff" stroke-opacity=".55"/><rect x="2" y="2" width="'+(20*p/100).toFixed(1)+'" height="9" rx="2.4" fill="'+col+'"/><path d="M25 4.5v4c.9-.3 1.6-1.1 1.6-2s-.7-1.7-1.6-2z" fill="#fff" fill-opacity=".55"/></svg>'}
+          function status(){if(!window.Android){paintSt({bat:87,chg:0,net:"wifi"});return}try{paintSt(JSON.parse(Android.getStatus()))}catch(e){}}
+          setInterval(status,20000);
+
+          /* ---------- Kunci zoom ---------- */
+          ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()})});
+          document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+          document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+
+          /* ---------- Kembali ke launcher: mulus, tanpa layar hitam ---------- */
+          function resumed(){refreshApps();syncNotifs();syncMedia();status();if($("set").classList.contains("on"))adminStat();
+            var b=document.body;b.classList.remove("back");void b.offsetWidth;b.classList.add("back");clearTimeout(resumed.t);resumed.t=setTimeout(function(){b.classList.remove("back")},420)}
+
+          syncNotifs(true);syncMedia();status();setI("");
+          if(!window.Android){
+            setTimeout(function(){onMedia({pkg:"demo.Musik",title:"Blinding Lights",artist:"The Weeknd",playing:true,pos:42000,dur:200000,speed:1,art:""})},900);
+            setTimeout(function(){onNotif({key:"d1",pkg:"demo.WhatsApp",title:"Budi",text:"Sudah sampai mana?"})},2500)}
 
           refreshApps();
           </script></body></html>
@@ -346,18 +530,31 @@ jobs:
 
           import android.annotation.SuppressLint;
           import android.app.Activity;
+          import android.app.ActivityOptions;
+          import android.app.PendingIntent;
+          import android.app.admin.DevicePolicyManager;
+          import android.content.BroadcastReceiver;
+          import android.content.ComponentName;
+          import android.content.Context;
           import android.content.Intent;
+          import android.content.IntentFilter;
           import android.content.pm.PackageManager;
           import android.content.pm.ResolveInfo;
           import android.graphics.Bitmap;
           import android.graphics.Canvas;
           import android.graphics.drawable.AdaptiveIconDrawable;
           import android.graphics.drawable.Drawable;
+          import android.net.ConnectivityManager;
+          import android.net.Network;
+          import android.net.NetworkCapabilities;
           import android.net.Uri;
+          import android.os.BatteryManager;
+          import android.os.Build;
           import android.os.Bundle;
           import android.provider.Settings;
           import android.service.notification.StatusBarNotification;
           import android.util.Base64;
+          import android.view.View;
           import android.view.WindowManager;
           import android.webkit.JavascriptInterface;
           import android.webkit.ValueCallback;
@@ -375,16 +572,47 @@ jobs:
               static MainActivity cur;
               private WebView web;
               private ValueCallback<Uri[]> fcb;
+              private final Object lk = new Object();
+              private String appsJson = null;
+              private int appsVer = 0;
+
+              private final BroadcastReceiver rcv = new BroadcastReceiver() {
+                  @Override public void onReceive(Context c, Intent i) {
+                      if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                          js("if(window.onScreenOff)onScreenOff()");
+                      } else {
+                          synchronized (lk) { appsJson = null; }
+                          js("if(window.refreshApps)refreshApps()");
+                      }
+                  }
+              };
+
+              private void reg(BroadcastReceiver r, IntentFilter f) {
+                  if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
+                  else registerReceiver(r, f);
+              }
 
               @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
               @Override protected void onCreate(Bundle b) {
                   super.onCreate(b);
                   cur = this;
+                  if (Build.VERSION.SDK_INT >= 28) {
+                      WindowManager.LayoutParams lp = getWindow().getAttributes();
+                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      getWindow().setAttributes(lp);
+                  }
+                  // Siapkan daftar aplikasi + ikon di background selagi WebView dimuat
+                  new Thread(this::apps).start();
                   web = new WebView(this);
                   web.setBackgroundColor(0xFF1F5FD6);
+                  web.setOverScrollMode(View.OVER_SCROLL_NEVER);
                   WebSettings s = web.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
+                  s.setSupportZoom(false);
+                  s.setBuiltInZoomControls(false);
+                  s.setDisplayZoomControls(false);
+                  s.setTextZoom(100);
                   web.setWebViewClient(new WebViewClient());
                   web.setWebChromeClient(new WebChromeClient() {
                       @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -405,10 +633,19 @@ jobs:
                   web.addJavascriptInterface(new Bridge(), "Android");
                   setContentView(web);
                   web.loadUrl("file:///android_asset/launcher.html");
+
+                  reg(rcv, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+                  IntentFilter pf = new IntentFilter();
+                  pf.addAction(Intent.ACTION_PACKAGE_ADDED);
+                  pf.addAction(Intent.ACTION_PACKAGE_REMOVED);
+                  pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
+                  pf.addDataScheme("package");
+                  reg(rcv, pf);
               }
 
               @Override protected void onDestroy() {
                   if (cur == this) cur = null;
+                  try { unregisterReceiver(rcv); } catch (Exception e) { }
                   super.onDestroy();
               }
 
@@ -425,27 +662,31 @@ jobs:
 
               @Override protected void onNewIntent(Intent i) {
                   super.onNewIntent(i);
-                  web.evaluateJavascript("if(window.goHome)goHome()", null);
+                  js("if(window.goHome)goHome()");
               }
 
               @Override protected void onResume() {
                   super.onResume();
-                  web.evaluateJavascript("if(window.refreshApps)refreshApps()", null);
+                  js("if(window.resumed)resumed()");
               }
 
               @Override public void onBackPressed() {
-                  web.evaluateJavascript("if(window.onBack)onBack()", null);
+                  js("if(window.onBack)onBack()");
               }
 
-              void sendNotif(String json) {
-                  String j = json.replace(String.valueOf((char) 0x2028), "\\u2028").replace(String.valueOf((char) 0x2029), "\\u2029");
-                  runOnUiThread(() -> { if (web != null) web.evaluateJavascript("if(window.onNotif)onNotif(" + j + ")", null); });
+              private void js(String code) {
+                  runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
               }
 
-              void sendRemoved(String key) {
-                  String j = JSONObject.quote(key);
-                  runOnUiThread(() -> { if (web != null) web.evaluateJavascript("if(window.onNotifRemoved)onNotifRemoved(" + j + ")", null); });
+              private static String safe(String json) {
+                  return json.replace(String.valueOf((char) 0x2028), "\\u2028").replace(String.valueOf((char) 0x2029), "\\u2029");
               }
+
+              void sendNotif(String json) { js("if(window.onNotif)onNotif(" + safe(json) + ")"); }
+
+              void sendRemoved(String key) { js("if(window.onNotifRemoved)onNotifRemoved(" + JSONObject.quote(key) + ")"); }
+
+              void sendMedia(String json) { js("if(window.onMedia)onMedia(" + safe(json) + ")"); }
 
               private String b64(Drawable d) {
                   int n = 108;
@@ -460,29 +701,53 @@ jobs:
               }
 
               private void go(Intent i) {
-                  runOnUiThread(() -> { try { startActivity(i); } catch (Exception e) { } });
+                  runOnUiThread(() -> {
+                      try {
+                          startActivity(i, ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle());
+                      } catch (Exception e) { }
+                  });
               }
 
+              // Daftar aplikasi di-cache supaya kembali ke launcher tidak memuat ulang semua ikon
+              private String apps() {
+                  synchronized (lk) {
+                      if (appsJson == null) {
+                          appsJson = buildApps();
+                          appsVer++;
+                      }
+                      return appsJson;
+                  }
+              }
+
+              private String buildApps() {
+                  PackageManager pm = getPackageManager();
+                  Intent q = new Intent(Intent.ACTION_MAIN, null);
+                  q.addCategory(Intent.CATEGORY_LAUNCHER);
+                  List<ResolveInfo> l = pm.queryIntentActivities(q, 0);
+                  Collections.sort(l, new ResolveInfo.DisplayNameComparator(pm));
+                  JSONArray a = new JSONArray();
+                  try {
+                      for (ResolveInfo r : l) {
+                          String p = r.activityInfo.packageName;
+                          if (p.equals(getPackageName())) continue;
+                          JSONObject o = new JSONObject();
+                          o.put("pkg", p);
+                          o.put("name", r.loadLabel(pm).toString());
+                          o.put("icon", b64(r.loadIcon(pm)));
+                          a.put(o);
+                      }
+                  } catch (Exception e) { }
+                  return a.toString();
+              }
+
+              private DevicePolicyManager dpm() { return (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE); }
+
+              private ComponentName adm() { return new ComponentName(this, AdminRcv.class); }
+
               class Bridge {
-                  @JavascriptInterface public String getApps() {
-                      PackageManager pm = getPackageManager();
-                      Intent q = new Intent(Intent.ACTION_MAIN, null);
-                      q.addCategory(Intent.CATEGORY_LAUNCHER);
-                      List<ResolveInfo> l = pm.queryIntentActivities(q, 0);
-                      Collections.sort(l, new ResolveInfo.DisplayNameComparator(pm));
-                      JSONArray a = new JSONArray();
-                      try {
-                          for (ResolveInfo r : l) {
-                              String p = r.activityInfo.packageName;
-                              if (p.equals(getPackageName())) continue;
-                              JSONObject o = new JSONObject();
-                              o.put("pkg", p);
-                              o.put("name", r.loadLabel(pm).toString());
-                              o.put("icon", b64(r.loadIcon(pm)));
-                              a.put(o);
-                          }
-                      } catch (Exception e) { }
-                      return a.toString();
+                  @JavascriptInterface public String getApps() { return apps(); }
+                  @JavascriptInterface public int ver() {
+                      synchronized (lk) { return appsJson == null ? -1 : appsVer; }
                   }
                   @JavascriptInterface public void launch(String p) {
                       Intent i = getPackageManager().getLaunchIntentForPackage(p);
@@ -514,6 +779,30 @@ jobs:
                       }
                       return a.toString();
                   }
+                  @JavascriptInterface public void openNotif(String k) {
+                      runOnUiThread(() -> {
+                          NotifService s = NotifService.inst;
+                          if (s == null) return;
+                          try {
+                              for (StatusBarNotification x : s.getActiveNotifications()) {
+                                  if (!x.getKey().equals(k)) continue;
+                                  PendingIntent pi = x.getNotification().contentIntent;
+                                  boolean ok = false;
+                                  if (pi != null) {
+                                      try { pi.send(); ok = true; } catch (Exception e) { }
+                                  }
+                                  if (!ok) {
+                                      Intent i = getPackageManager().getLaunchIntentForPackage(x.getPackageName());
+                                      if (i != null) go(i);
+                                  }
+                                  if ((x.getNotification().flags & android.app.Notification.FLAG_AUTO_CANCEL) != 0) {
+                                      try { s.cancelNotification(k); } catch (Exception e) { }
+                                  }
+                                  break;
+                              }
+                          } catch (Exception e) { }
+                      });
+                  }
                   @JavascriptInterface public void dismiss(String k) {
                       NotifService s = NotifService.inst;
                       if (s != null) { try { s.cancelNotification(k); } catch (Exception e) { } }
@@ -521,6 +810,51 @@ jobs:
                   @JavascriptInterface public void dismissAll() {
                       NotifService s = NotifService.inst;
                       if (s != null) { try { s.cancelAllNotifications(); } catch (Exception e) { } }
+                  }
+                  @JavascriptInterface public String getMedia() { return NotifService.mediaJson(); }
+                  @JavascriptInterface public void mediaCmd(String c, double a) { NotifService.cmd(c, (long) a); }
+                  @JavascriptInterface public String getStatus() {
+                      try {
+                          Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                          int lv = b == null ? -1 : b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                          int sc = b == null ? 100 : b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                          int st = b == null ? -1 : b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                          boolean chg = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL;
+                          String net = "none";
+                          ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                          Network n = cm.getActiveNetwork();
+                          if (n != null) {
+                              NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                              if (c != null) {
+                                  if (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) net = "wifi";
+                                  else if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) net = "cell";
+                                  else net = "other";
+                              }
+                          }
+                          int pct = lv < 0 ? 0 : lv * 100 / Math.max(1, sc);
+                          return "{\"bat\":" + pct + ",\"chg\":" + chg + ",\"net\":\"" + net + "\"}";
+                      } catch (Exception e) {
+                          return "{}";
+                      }
+                  }
+                  @JavascriptInterface public boolean hasAdmin() {
+                      try { return dpm().isAdminActive(adm()); } catch (Exception e) { return false; }
+                  }
+                  @JavascriptInterface public void askAdmin() {
+                      Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                      i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adm());
+                      i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Dipakai hanya untuk fitur Kunci layar.");
+                      go(i);
+                  }
+                  @JavascriptInterface public void dropAdmin() {
+                      try { dpm().removeActiveAdmin(adm()); } catch (Exception e) { }
+                  }
+                  @JavascriptInterface public boolean lockNow() {
+                      try {
+                          DevicePolicyManager d = dpm();
+                          if (d.isAdminActive(adm())) { d.lockNow(); return true; }
+                      } catch (Exception e) { }
+                      return false;
                   }
                   @JavascriptInterface public void fullscreen(boolean on) {
                       runOnUiThread(() -> {
@@ -536,35 +870,65 @@ jobs:
           package com.example.padlauncher;
 
           import android.app.Notification;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.media.MediaMetadata;
+          import android.media.session.MediaController;
+          import android.media.session.MediaSessionManager;
+          import android.media.session.PlaybackState;
           import android.os.Bundle;
+          import android.os.SystemClock;
           import android.service.notification.NotificationListenerService;
           import android.service.notification.StatusBarNotification;
+          import android.util.Base64;
           import org.json.JSONObject;
+          import java.io.ByteArrayOutputStream;
+          import java.util.ArrayList;
+          import java.util.List;
 
           public class NotifService extends NotificationListenerService {
-              static NotifService inst;
+              static volatile NotifService inst;
+              static volatile MediaController mc;
+              private static String artKey = "";
+              private static String artVal = "";
+              private MediaSessionManager msm;
+              private List<MediaController> ctrls = new ArrayList<>();
 
+              private final MediaController.Callback cb = new MediaController.Callback() {
+                  @Override public void onPlaybackStateChanged(PlaybackState s) { pick(); push(); }
+                  @Override public void onMetadataChanged(MediaMetadata m) { pick(); push(); }
+                  @Override public void onSessionDestroyed() { reload(); }
+              };
+
+              private final MediaSessionManager.OnActiveSessionsChangedListener sl = new MediaSessionManager.OnActiveSessionsChangedListener() {
+                  @Override public void onActiveSessionsChanged(List<MediaController> l) { setCtrls(l); }
+              };
+
+              // ---------- Notifikasi ----------
               static JSONObject toJson(StatusBarNotification s) {
                   try {
                       Notification n = s.getNotification();
-                      if ((n.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_GROUP_SUMMARY)) != 0) return null;
+                      if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return null;
+                      if (Notification.CATEGORY_TRANSPORT.equals(n.category) && mc != null) return null;
                       Bundle e = n.extras;
                       CharSequence t = e.getCharSequence(Notification.EXTRA_TITLE);
-                      CharSequence x = e.getCharSequence(Notification.EXTRA_TEXT);
-                      if (t == null && x == null) return null;
+                      if (t == null || t.length() == 0) t = e.getCharSequence(Notification.EXTRA_TITLE_BIG);
+                      CharSequence x = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
+                      if (x == null || x.length() == 0) x = e.getCharSequence(Notification.EXTRA_TEXT);
+                      if (x == null || x.length() == 0) x = e.getCharSequence(Notification.EXTRA_SUB_TEXT);
+                      if ((x == null || x.length() == 0) && n.tickerText != null) x = n.tickerText;
                       JSONObject o = new JSONObject();
                       o.put("key", s.getKey());
                       o.put("pkg", s.getPackageName());
                       o.put("title", t == null ? "" : t.toString());
                       o.put("text", x == null ? "" : x.toString());
+                      o.put("ongoing", (n.flags & Notification.FLAG_ONGOING_EVENT) != 0);
                       return o;
                   } catch (Exception ex) {
                       return null;
                   }
               }
-
-              @Override public void onListenerConnected() { inst = this; }
-              @Override public void onListenerDisconnected() { if (inst == this) inst = null; }
 
               @Override public void onNotificationPosted(StatusBarNotification s) {
                   JSONObject o = toJson(s);
@@ -574,6 +938,158 @@ jobs:
               @Override public void onNotificationRemoved(StatusBarNotification s) {
                   if (MainActivity.cur != null) MainActivity.cur.sendRemoved(s.getKey());
               }
+
+              // ---------- Media (YouTube, musik, dll) ----------
+              @Override public void onListenerConnected() {
+                  inst = this;
+                  try {
+                      msm = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
+                      ComponentName cn = new ComponentName(this, NotifService.class);
+                      msm.addOnActiveSessionsChangedListener(sl, cn);
+                      setCtrls(msm.getActiveSessions(cn));
+                  } catch (Exception e) { }
+              }
+
+              @Override public void onListenerDisconnected() {
+                  if (inst == this) inst = null;
+                  try { if (msm != null) msm.removeOnActiveSessionsChangedListener(sl); } catch (Exception e) { }
+                  for (MediaController c : ctrls) {
+                      try { c.unregisterCallback(cb); } catch (Exception e) { }
+                  }
+                  ctrls = new ArrayList<>();
+                  mc = null;
+                  push();
+              }
+
+              private void reload() {
+                  try {
+                      if (msm != null) setCtrls(msm.getActiveSessions(new ComponentName(this, NotifService.class)));
+                  } catch (Exception e) { }
+              }
+
+              private void setCtrls(List<MediaController> l) {
+                  for (MediaController c : ctrls) {
+                      try { c.unregisterCallback(cb); } catch (Exception e) { }
+                  }
+                  ctrls = new ArrayList<>();
+                  if (l != null) {
+                      for (MediaController c : l) {
+                          if (getPackageName().equals(c.getPackageName())) continue;
+                          ctrls.add(c);
+                          try { c.registerCallback(cb); } catch (Exception e) { }
+                      }
+                  }
+                  pick();
+                  push();
+              }
+
+              private void pick() {
+                  MediaController best = null;
+                  for (MediaController c : ctrls) {
+                      PlaybackState s = c.getPlaybackState();
+                      if (s != null && s.getState() == PlaybackState.STATE_PLAYING) { best = c; break; }
+                  }
+                  if (best == null) {
+                      MediaController old = mc;
+                      if (old != null) {
+                          for (MediaController c : ctrls) {
+                              if (c.getSessionToken().equals(old.getSessionToken())) best = c;
+                          }
+                      }
+                  }
+                  if (best == null && !ctrls.isEmpty()) best = ctrls.get(0);
+                  mc = best;
+              }
+
+              private static void push() {
+                  MainActivity a = MainActivity.cur;
+                  if (a != null) a.sendMedia(mediaJson());
+              }
+
+              private static String art(MediaMetadata m) {
+                  try {
+                      Bitmap b = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+                      if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
+                      if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+                      if (b == null) return "";
+                      int w = b.getWidth();
+                      int h = b.getHeight();
+                      int n = Math.min(w, h);
+                      Bitmap sq = Bitmap.createBitmap(b, (w - n) / 2, (h - n) / 2, n, n);
+                      Bitmap sm = Bitmap.createScaledBitmap(sq, 112, 112, true);
+                      ByteArrayOutputStream o = new ByteArrayOutputStream();
+                      sm.compress(Bitmap.CompressFormat.JPEG, 82, o);
+                      return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+                  } catch (Exception e) {
+                      return "";
+                  }
+              }
+
+              static synchronized String mediaJson() {
+                  MediaController c = mc;
+                  if (c == null) return "null";
+                  try {
+                      MediaMetadata m = c.getMetadata();
+                      PlaybackState s = c.getPlaybackState();
+                      if (m == null || s == null) return "null";
+                      int st = s.getState();
+                      if (st != PlaybackState.STATE_PLAYING && st != PlaybackState.STATE_PAUSED && st != PlaybackState.STATE_BUFFERING) return "null";
+                      String t = m.getString(MediaMetadata.METADATA_KEY_TITLE);
+                      if (t == null || t.isEmpty()) t = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
+                      if (t == null || t.isEmpty()) return "null";
+                      String a = m.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                      if (a == null || a.isEmpty()) a = m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+                      if (a == null || a.isEmpty()) a = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+                      long pos = s.getPosition();
+                      if (pos < 0) pos = 0;
+                      if (st == PlaybackState.STATE_PLAYING) {
+                          pos += (long) ((SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime()) * s.getPlaybackSpeed());
+                      }
+                      long dur = m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                      if (dur < 0) dur = 0;
+                      String key = c.getPackageName() + "|" + t + "|" + a;
+                      if (!key.equals(artKey) || artVal.isEmpty()) {
+                          artKey = key;
+                          artVal = art(m);
+                      }
+                      JSONObject o = new JSONObject();
+                      o.put("pkg", c.getPackageName());
+                      o.put("title", t);
+                      o.put("artist", a == null ? "" : a);
+                      o.put("playing", st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING);
+                      o.put("pos", pos);
+                      o.put("dur", dur);
+                      o.put("speed", s.getPlaybackSpeed());
+                      o.put("art", artVal);
+                      return o.toString();
+                  } catch (Exception e) {
+                      return "null";
+                  }
+              }
+
+              static void cmd(String c, long a) {
+                  MediaController x = mc;
+                  if (x == null) return;
+                  try {
+                      MediaController.TransportControls t = x.getTransportControls();
+                      switch (c) {
+                          case "play": t.play(); break;
+                          case "pause": t.pause(); break;
+                          case "next": t.skipToNext(); break;
+                          case "prev": t.skipToPrevious(); break;
+                          case "seek": t.seekTo(a); break;
+                          default: break;
+                      }
+                  } catch (Exception e) { }
+              }
+          }
+          PADEOF
+          cat > app/src/main/java/com/example/padlauncher/AdminRcv.java <<'PADEOF'
+          package com.example.padlauncher;
+
+          import android.app.admin.DeviceAdminReceiver;
+
+          public class AdminRcv extends DeviceAdminReceiver {
           }
           PADEOF
           cat > build.gradle.kts <<'PADEOF'
