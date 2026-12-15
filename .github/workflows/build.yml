@@ -26,8 +26,8 @@ jobs:
                   applicationId = "com.example.padlauncher"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
+                  versionCode = 2
+                  versionName = "1.1"
               }
               compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
           }
@@ -62,6 +62,15 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <service
+                      android:name=".NotifService"
+                      android:exported="true"
+                      android:label="Launcher iPad"
+                      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.service.notification.NotificationListenerService" />
+                      </intent-filter>
+                  </service>
               </application>
           </manifest>
           PADEOF
@@ -81,7 +90,7 @@ jobs:
           body:not([data-wp=biru]) #wp{display:none}
           #wp{position:fixed;inset:0;width:100%;height:100%}
           .st{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;height:46px;font-weight:600;text-shadow:0 1px 3px rgba(0,20,80,.5)}
-          .st input{width:min(280px,40%);padding:7px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.3);color:#fff;font-size:15px;text-align:center;outline:none;user-select:text}
+          .st input{width:min(260px,30%);padding:7px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.3);color:#fff;font-size:15px;text-align:center;outline:none;user-select:text}
           .st input::placeholder{color:rgba(255,255,255,.85)}
           .st button{border:0;background:rgba(255,255,255,.3);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
           .pages{position:relative;z-index:1;display:flex;height:calc(100% - 46px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -97,7 +106,9 @@ jobs:
           .cl{flex:1;padding:14px 18px}.cl small{color:#ff3b30;font-weight:700;font-size:14px}.cl b{display:block;font-size:64px;font-weight:300;line-height:1.05}.cl span{font-size:15px;color:#555}
           .grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:26px 8px;justify-items:center}
           .app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;max-width:120px;position:relative}
-          .ic{width:var(--is);height:var(--is);border-radius:23%;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:calc(var(--is)*.5);box-shadow:0 6px 14px rgba(0,30,100,.28);transition:transform .15s}
+          .ic{position:relative;width:var(--is);height:var(--is);border-radius:22.5%;corner-shape:squircle;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:calc(var(--is)*.5);box-shadow:0 6px 14px rgba(0,30,100,.28);transition:transform .15s}
+          .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+          .ic svg{width:58%;height:58%}
           .ic img{width:100%;height:100%;pointer-events:none}
           .app:active .ic{transform:scale(.88)}
           .app span{font-size:13px;text-shadow:0 1px 4px rgba(0,25,90,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -116,10 +127,26 @@ jobs:
           .card h2,.card h3{margin:4px 0}.card label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px}.card input[type=range]{width:52%}
           .card button{border:0;border-radius:14px;padding:13px;font-size:16px;background:#e6ebf6;color:#111}.card .pri{background:#0a84ff;color:#fff}.card .dg{color:#d00}
           .hl{display:flex;justify-content:space-between;align-items:center;font-size:15px}.hl button{padding:6px 12px}
+          #bgimg{display:none;position:fixed;inset:-30px;background:center/cover no-repeat;filter:blur(var(--bl,0px))}
+          body[data-wp=foto] #bgimg{display:block}
+          #dim{position:fixed;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none}
+          .ph{width:62%;height:62%;border-radius:50%;background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#af52de,#ff3b30);-webkit-mask:radial-gradient(circle,transparent 16%,#000 17%);mask:radial-gradient(circle,transparent 16%,#000 17%)}
+          .cal{text-align:center;line-height:1;color:#111}.cal i{display:block;font-style:normal;font-size:calc(var(--is)*.15);font-weight:700;color:#ff3b30;margin-bottom:2px}.cal b{font-size:calc(var(--is)*.45);font-weight:300}
+          .ic2 svg{width:60%;height:60%}.ic2 .cal b{font-size:20px}.ic2 .cal i{font-size:9px}
+          .di{position:fixed;z-index:50;top:10px;left:50%;transform:translateX(-50%);width:132px;height:36px;border-radius:20px;background:#000;color:#fff;overflow:hidden;transition:width .5s cubic-bezier(.34,1.45,.64,1),height .5s cubic-bezier(.34,1.45,.64,1),border-radius .5s;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+          .di.hide{display:none}.di.n{width:min(430px,92vw);height:80px;border-radius:40px}.di.l{width:min(460px,94vw);height:min(440px,72vh);border-radius:34px}
+          .di .dot{position:absolute;right:14px;top:13px;width:10px;height:10px;border-radius:50%;background:#ff9f0a;display:none}.di.u .dot{display:block}.di.n .dot{display:none}
+          .di .row{display:flex;gap:12px;align-items:center;padding:0 18px;height:80px;opacity:0;transition:opacity .25s}.di.n .row{opacity:1;transition-delay:.18s}.di.l .row{display:none}
+          .ic2{width:46px;height:46px;border-radius:11px;overflow:hidden;flex:0 0 auto;background:#222;display:grid;place-items:center;font-size:24px}.ic2 img{width:100%;height:100%}
+          .di .tx{min-width:0;flex:1}.di .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.di .tx span{display:block;font-size:13px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .di .lst{display:none;padding:14px;overflow:auto;height:100%}.di.l .lst{display:block}
+          .lst .it{display:flex;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid #222}
+          .lst button{background:#222;border:0;color:#fff;border-radius:12px;padding:8px 12px}.lst .em{color:#888;text-align:center;padding:30px 0}
           </style></head>
           <body data-wp="biru">
           <svg id="wp" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe2ff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="1600" height="1000" fill="url(#bg)"/><g filter="url(#bl)"><path d="M0 0H1000C860 220 560 330 0 640Z" fill="#2a63e0"/><path d="M0 0H720C580 170 320 270 0 460Z" fill="#1747b8"/><path d="M1600 0V520C1400 470 1240 260 1290 0Z" fill="#3b82f6" opacity=".85"/><path d="M-50 800C400 740 900 480 1250 -20" fill="none" stroke="#fff" stroke-width="130" opacity=".9"/><path d="M200 1050C700 900 1200 800 1650 520V1050Z" fill="#8db8ff" opacity=".55"/></g></svg>
-          <div class="st"><span id="tm"></span><input id="q" type="search" placeholder="🔍 Cari aplikasi" autocomplete="off"><button id="gear">⚙</button></div>
+          <div id="bgimg"></div><div id="dim"></div>
+          <div class="st"><input id="q" type="search" placeholder="🔍 Cari aplikasi" autocomplete="off"><span><span id="tm"></span> <button id="gear">⚙</button></span></div>
           <button class="done" id="done">Selesai</button>
           <div class="pages" id="pages"></div>
           <div class="dots" id="dots"></div>
@@ -130,16 +157,24 @@ jobs:
           <label>Ukuran ikon<input type="range" id="s_is" min="52" max="104"></label>
           <label>Kolom<input type="range" id="s_cols" min="4" max="9"></label>
           <label>Baris per halaman<input type="range" id="s_rows" min="3" max="8"></label>
-          <label>Wallpaper<select id="s_wp"><option value="biru">Biru iPad</option><option value="malam">Malam</option><option value="senja">Senja</option><option value="hijau">Hijau</option></select></label>
+          <label>Wallpaper<select id="s_wp"><option value="biru">Biru iPad</option><option value="malam">Malam</option><option value="senja">Senja</option><option value="hijau">Hijau</option><option value="foto">Foto saya</option></select></label>
+          <label>Redupkan wallpaper<input type="range" id="s_dim" min="0" max="70"></label>
+          <label>Blur wallpaper<input type="range" id="s_bl" min="0" max="20"></label>
+          <button id="b_wp">Pilih foto wallpaper</button><input type="file" id="wpf" accept="image/*" hidden>
+          <label>Dynamic Island<input type="checkbox" id="s_di"></label>
+          <div id="nstat" style="font-size:14px;color:#555"></div><button id="b_nacc">Izinkan akses notifikasi</button>
+          <label>Ikon sistem gaya iOS<input type="checkbox" id="s_ios"></label>
+          <label>Sembunyikan status bar<input type="checkbox" id="s_fs"></label>
           <label>Tampilkan nama aplikasi<input type="checkbox" id="s_lb"></label>
           <label>Tampilkan widget<input type="checkbox" id="s_wg"></label>
           <button id="b_edit">Susun &amp; edit ikon</button><button id="b_home">Jadikan launcher default</button><button id="b_sys">Pengaturan sistem</button>
           <h3>Aplikasi tersembunyi</h3><div id="hl"></div>
           <button class="dg" id="b_reset">Reset tata letak</button><button class="pri" id="b_close">Tutup</button></div></div>
+          <div class="di" id="di"><i class="dot"></i><div class="row" id="dr"></div><div class="lst" id="dl"></div></div>
           <script>
           var $=function(i){return document.getElementById(i)};
           var DEMO=[["YouTube","▶️"],["WhatsApp","💬"],["Chrome","🌐"],["Kamera","📷"],["Galeri","🖼️"],["Musik","🎵"],["Catatan","📝"],["Jam","⏰"],["Kalkulator","🧮"],["Peta","🗺️"],["Mail","✉️"],["File","📁"],["Game","🎮"],["Toko","🛍️"]].map(function(a){return {pkg:"demo."+a[0],name:a[0],icon:a[1]}});
-          var DEF={order:[],dock:[],hidden:{},cols:6,is:76,rows:5,labels:1,widgets:1,wp:"biru",di:0};
+          var DEF={order:[],dock:[],hidden:{},cols:6,is:76,rows:5,labels:1,widgets:1,wp:"biru",di:0,dim:0,bl:0,island:1,ios:1,full:0};
           var cfg=Object.assign({},DEF);try{Object.assign(cfg,JSON.parse(localStorage.getItem("cfg")||"{}"))}catch(e){}
           var APPS=[];
           function save(){try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch(e){}}
@@ -153,8 +188,8 @@ jobs:
               var d=pref.filter(function(p){return k[p]});if(!d.length)d=cfg.order.slice(0,4);
               cfg.dock=d.slice(0,7);cfg.order=cfg.order.filter(function(p){return cfg.dock.indexOf(p)<0})}
             save();render()}
-          function tile(a){var e=document.createElement("div");e.className="app";e.dataset.pkg=a.pkg;
-            e.innerHTML='<div class="ic">'+(a.icon.indexOf("data:")==0?'<img src="'+a.icon+'">':a.icon)+'</div><span></span>';e.lastChild.textContent=a.name;return e}
+          function tile(a){var e=document.createElement("div");e.className="app";e.dataset.pkg=a.pkg;var o=cfg.ios?iosIcon(a):null;
+            e.innerHTML='<div class="ic"'+(o?' style="background:'+o.bg+'"':'')+'>'+(o?o.h:(a.icon.indexOf("data:")==0?'<img src="'+a.icon+'">':a.icon))+'</div><span></span>';e.lastChild.textContent=a.name;return e}
           var CK='<circle cx="50" cy="50" r="47" fill="#fff" stroke="#e5e5ea" stroke-width="2"/>';
           for(var i=0;i<12;i++){var r=i*Math.PI/6;CK+='<line x1="'+(50+38*Math.sin(r)).toFixed(1)+'" y1="'+(50-38*Math.cos(r)).toFixed(1)+'" x2="'+(50+43*Math.sin(r)).toFixed(1)+'" y2="'+(50-43*Math.cos(r)).toFixed(1)+'" stroke="#222" stroke-width="'+(i%3?1.2:2.4)+'"/>'}
           CK+='<line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#111" stroke-width="4" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="16" stroke="#111" stroke-width="3" stroke-linecap="round"/><line id="sh" x1="50" y1="56" x2="50" y2="12" stroke="#ff9500" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ff9500"/>';
@@ -163,7 +198,7 @@ jobs:
             var n=d.querySelector("#note");try{n.textContent=localStorage.getItem("note")||""}catch(e){}
             n.oninput=function(){try{localStorage.setItem("note",n.textContent)}catch(e){}};return d}
           function render(){
-            document.body.dataset.wp=cfg.wp;document.body.classList.toggle("nolabel",!cfg.labels);
+            applyWp();document.body.classList.toggle("nolabel",!cfg.labels);
             var st=document.documentElement.style;st.setProperty("--cols",cfg.cols);st.setProperty("--is",cfg.is+"px");
             var list=cfg.order.filter(function(p){return !cfg.hidden[p]}).map(byPkg).filter(Boolean);
             var pg=$("pages");pg.innerHTML="";var i=0,n=0;
@@ -222,9 +257,9 @@ jobs:
           $("q").oninput=function(){var s=this.value.toLowerCase().trim(),rg=$("rg");rg.innerHTML="";
             if(!s)return $("res").classList.remove("on");$("res").classList.add("on");
             APPS.forEach(function(a){if(!cfg.hidden[a.pkg]&&a.name.toLowerCase().indexOf(s)>-1)rg.appendChild(tile(a))})};
-          function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});$("res").classList.remove("on");$("q").value="";edit(false);$("pages").scrollTo({left:0,behavior:"smooth"})}
+          function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});$("res").classList.remove("on");$("q").value="";edit(false);collapse();$("pages").scrollTo({left:0,behavior:"smooth"})}
           function onBack(){goHome()}
-          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_lb").checked=!!cfg.labels;$("s_wg").checked=!!cfg.widgets;
+          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_dim").value=cfg.dim;$("s_bl").value=cfg.bl;$("s_di").checked=!!cfg.island;$("s_ios").checked=!!cfg.ios;$("s_fs").checked=!!cfg.full;$("nstat").textContent=(window.Android&&Android.hasNotifAccess())?"Akses notifikasi: aktif ✓":"Akses notifikasi: belum aktif";$("s_lb").checked=!!cfg.labels;$("s_wg").checked=!!cfg.widgets;
             var h=$("hl");h.innerHTML="";var ks=Object.keys(cfg.hidden).filter(function(p){return byPkg(p)});
             if(!ks.length)h.textContent="Tidak ada.";
             ks.forEach(function(p){var r=document.createElement("div");r.className="hl";var s=document.createElement("span");s.textContent=byPkg(p).name;var b=document.createElement("button");b.textContent="Tampilkan";
@@ -234,13 +269,74 @@ jobs:
           $("s_is").oninput=function(){cfg.is=+this.value;document.documentElement.style.setProperty("--is",cfg.is+"px");save()};
           $("s_cols").onchange=function(){cfg.cols=+this.value;save();render()};
           $("s_rows").onchange=function(){cfg.rows=+this.value;save();render()};
-          $("s_wp").onchange=function(){cfg.wp=this.value;save();render()};
+          $("s_wp").onchange=function(){cfg.wp=this.value;var h="";try{h=localStorage.getItem("wpimg")}catch(e){}if(cfg.wp==="foto"&&!h){$("wpf").click();return}save();render()};
           $("s_lb").onchange=function(){cfg.labels=this.checked?1:0;save();render()};
           $("s_wg").onchange=function(){cfg.widgets=this.checked?1:0;save();render()};
           $("b_edit").onclick=function(){$("set").classList.remove("on");edit(true)};
           $("b_home").onclick=function(){if(window.Android)Android.homeSettings()};
           $("b_sys").onclick=function(){if(window.Android)Android.systemSettings()};
           $("b_reset").onclick=function(){cfg=Object.assign({},DEF,{hidden:{},order:[],dock:[]});save();$("set").classList.remove("on");refreshApps()};
+          function S(p,f){return '<svg viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
+          var GR={gr:"linear-gradient(#5be584,#0a9a3f)",bl:"linear-gradient(#4aa3ff,#1a5fe0)",or:"linear-gradient(#ffb347,#ff7a00)",pk:"linear-gradient(#ff7ab6,#e0245e)",gy:"linear-gradient(#a3a8b3,#5a606b)",bk:"linear-gradient(#3a3a3c,#000)",ye:"linear-gradient(#ffe066,#f5b800)",wh:"linear-gradient(#fff,#eef1f6)",sk:"linear-gradient(#5ac8fa,#0a84ff)"};
+          var IOS=[
+          [/^(com\.android\.dialer|com\.google\.android\.dialer|com\.android\.phone|com\.samsung\.android\.dialer)$/i,function(){return S('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" fill="#fff"/>')},GR.gr],
+          [/^(com\.android\.mms|com\.google\.android\.apps\.messaging|com\.miui\.mms)$/i,function(){return S('<path d="M4 5h16v11H10l-5 4z" fill="#fff"/>')},GR.gr],
+          [/^(com\.android\.camera2?|com\.google\.android\.googlecamera)$/i,function(){return S('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>')},GR.gy],
+          [/^(com\.miui\.gallery|com\.google\.android\.apps\.photos|com\.android\.gallery3d)$/i,function(){return '<div class="ph"></div>'},GR.wh],
+          [/^com\.android\.settings$/i,function(){return S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>')},GR.gy],
+          [/^(com\.android\.deskclock|com\.google\.android\.deskclock)$/i,function(){return S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')},GR.bk],
+          [/^(com\.miui\.calculator|com\.android\.calculator2|com\.google\.android\.calculator)$/i,function(){return S('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>')},GR.or],
+          [/^(com\.miui\.notes|com\.google\.android\.keep|com\.samsung\.android\.app\.notes)$/i,function(){return S('<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h3"/>')},GR.ye],
+          [/^(com\.miui\.player|com\.android\.music)$/i,function(){return S('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2" fill="#fff"/><circle cx="17" cy="16" r="2" fill="#fff"/>')},GR.pk],
+          [/^(com\.android\.email|com\.miui\.mail)$/i,function(){return S('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 8l9 6 9-6"/>')},GR.sk],
+          [/^(com\.android\.calendar|com\.google\.android\.calendar|com\.miui\.calendar)$/i,function(){var n=new Date();return '<div class="cal"><i>'+n.toLocaleDateString("id-ID",{weekday:"short"})+'</i><b>'+n.getDate()+'</b></div>'},GR.wh],
+          [/^(com\.android\.fileexplorer|com\.mi\.android\.globalfileexplorer|com\.google\.android\.documentsui|com\.android\.documentsui|com\.google\.android\.apps\.nbu\.files)$/i,function(){return S('<path d="M3 7h7l2 2h9v10H3z" fill="#fff"/>')},GR.sk],
+          [/^(com\.android\.browser|com\.mi\.globalbrowser|com\.miui\.browser)$/i,function(){return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#0a84ff" stroke-width="2"/><path d="M16 8l-2.2 5.8L8 16l2.2-5.8z" fill="#ff3b30"/></svg>'},GR.wh],
+          [/^com\.miui\.weather2$/i,function(){return S('<circle cx="9" cy="9" r="3" fill="#ffd60a" stroke="none"/><path d="M7 19h10a3.5 3.5 0 000-7 5 5 0 00-9.6 1A3 3 0 007 19z" fill="#fff"/>')},GR.sk],
+          [/^com\.android\.contacts$/i,function(){return S('<circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>')},GR.gy],
+          [/^com\.android\.soundrecorder$/i,function(){return S('<circle cx="12" cy="12" r="5" fill="#ff3b30" stroke="none"/><circle cx="12" cy="12" r="9"/>')},GR.bk]
+          ];
+          function iosIcon(a){for(var i=0;i<IOS.length;i++)if(IOS[i][0].test(a.pkg))return {h:IOS[i][1](),bg:IOS[i][2]};return null}
+          function applyWp(){var b=document.body,w=cfg.wp,img="";try{img=localStorage.getItem("wpimg")||""}catch(e){}
+            if(w==="foto"&&!img)w="biru";b.dataset.wp=w;$("bgimg").style.backgroundImage=img?'url("'+img+'")':"none";
+            var s=document.documentElement.style;s.setProperty("--dim",cfg.dim/100);s.setProperty("--bl",cfg.bl+"px");
+            $("di").classList.toggle("hide",!cfg.island);if(window.Android)Android.fullscreen(!!cfg.full)}
+          $("wpf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+            r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");
+              c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+              try{localStorage.setItem("wpimg",c.toDataURL("image/jpeg",.85));cfg.wp="foto";save();render();$("s_wp").value="foto"}catch(e){}};im.src=r.result};r.readAsDataURL(f);this.value=""};
+          $("b_wp").onclick=function(){$("wpf").click()};
+          $("s_dim").oninput=function(){cfg.dim=+this.value;document.documentElement.style.setProperty("--dim",cfg.dim/100);save()};
+          $("s_bl").oninput=function(){cfg.bl=+this.value;document.documentElement.style.setProperty("--bl",cfg.bl+"px");save()};
+          $("s_di").onchange=function(){cfg.island=this.checked?1:0;save();applyWp()};
+          $("s_ios").onchange=function(){cfg.ios=this.checked?1:0;save();render()};
+          $("s_fs").onchange=function(){cfg.full=this.checked?1:0;save();applyWp()};
+          $("b_nacc").onclick=function(){if(window.Android)Android.notifAccess()};
+          var NT=[],unread=0,itm=null,isl=$("di");
+          function mkIc(pkg){var a=byPkg(pkg),o=(a&&cfg.ios)?iosIcon(a):null,d=document.createElement("div");d.className="ic2";
+            d.innerHTML=o?o.h:(a?(a.icon.indexOf("data:")==0?'<img src="'+a.icon+'">':a.icon):"🔔");if(o)d.style.background=o.bg;return d}
+          function txt(n,withApp){var t=document.createElement("div");t.className="tx";var b=document.createElement("b"),s=document.createElement("span"),a=byPkg(n.pkg);
+            b.textContent=(withApp&&a?a.name+" · ":"")+(n.title||(a&&!withApp?a.name:""));s.textContent=n.text||"";t.appendChild(b);t.appendChild(s);return t}
+          function collapse(){clearTimeout(itm);isl.className="di"+(unread?" u":"")}
+          function onNotif(n){if(!cfg.island)return;NT=NT.filter(function(x){return x.key!==n.key});NT.unshift(n);NT=NT.slice(0,30);unread++;
+            if(isl.classList.contains("l")){renderList();return}
+            var r=$("dr");r.innerHTML="";r.appendChild(mkIc(n.pkg));r.appendChild(txt(n,0));
+            isl.className="di n u";isl.dataset.k=n.key;clearTimeout(itm);itm=setTimeout(collapse,4500)}
+          function onNotifRemoved(k){NT=NT.filter(function(x){return x.key!==k});unread=Math.min(unread,NT.length);
+            if(isl.classList.contains("l"))renderList();else if(!isl.classList.contains("n"))collapse()}
+          function renderList(){var l=$("dl");l.innerHTML="";
+            if(!NT.length){var e=document.createElement("div");e.className="em";e.textContent="Tidak ada notifikasi";l.appendChild(e)}
+            NT.slice(0,10).forEach(function(n){var it=document.createElement("div");it.className="it";it.appendChild(mkIc(n.pkg));it.appendChild(txt(n,1));
+              var x=document.createElement("button");x.textContent="✕";x.onclick=function(ev){ev.stopPropagation();if(window.Android)Android.dismiss(n.key);onNotifRemoved(n.key)};it.appendChild(x);
+              it.onclick=function(){if(window.Android){Android.dismiss(n.key);Android.launch(n.pkg)}onNotifRemoved(n.key);collapse()};l.appendChild(it)});
+            if(NT.length){var c=document.createElement("button");c.style.cssText="width:100%;margin-top:10px";c.textContent="Hapus semua";c.onclick=function(ev){ev.stopPropagation();if(window.Android)Android.dismissAll();NT=[];unread=0;collapse()};l.appendChild(c)}}
+          isl.onclick=function(){if(isl.classList.contains("l"))return;
+            if(isl.classList.contains("n")){var n=NT.filter(function(x){return x.key===isl.dataset.k})[0];if(n&&window.Android)Android.launch(n.pkg);unread=Math.max(0,unread-1);collapse();return}
+            unread=0;renderList();clearTimeout(itm);isl.className="di l"};
+          document.addEventListener("pointerdown",function(e){if(isl.classList.contains("l")&&!e.target.closest("#di"))collapse()},true);
+          try{if(window.Android)NT=JSON.parse(Android.getNotifs())}catch(e){}
+          if(!window.Android)setTimeout(function(){onNotif({key:"d1",pkg:"demo.WhatsApp",title:"Budi",text:"Sudah sampai mana?"})},2500);
+
           refreshApps();
           </script></body></html>
           PADEOF
@@ -260,8 +356,12 @@ jobs:
           import android.net.Uri;
           import android.os.Bundle;
           import android.provider.Settings;
+          import android.service.notification.StatusBarNotification;
           import android.util.Base64;
+          import android.view.WindowManager;
           import android.webkit.JavascriptInterface;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -272,20 +372,55 @@ jobs:
           import java.util.List;
 
           public class MainActivity extends Activity {
+              static MainActivity cur;
               private WebView web;
+              private ValueCallback<Uri[]> fcb;
 
               @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
               @Override protected void onCreate(Bundle b) {
                   super.onCreate(b);
+                  cur = this;
                   web = new WebView(this);
                   web.setBackgroundColor(0xFF1F5FD6);
                   WebSettings s = web.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                          if (fcb != null) fcb.onReceiveValue(null);
+                          fcb = cb;
+                          Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                          i.addCategory(Intent.CATEGORY_OPENABLE);
+                          i.setType("image/*");
+                          try {
+                              startActivityForResult(Intent.createChooser(i, "Pilih wallpaper"), 7);
+                          } catch (Exception e) {
+                              fcb = null;
+                              return false;
+                          }
+                          return true;
+                      }
+                  });
                   web.addJavascriptInterface(new Bridge(), "Android");
                   setContentView(web);
                   web.loadUrl("file:///android_asset/launcher.html");
+              }
+
+              @Override protected void onDestroy() {
+                  if (cur == this) cur = null;
+                  super.onDestroy();
+              }
+
+              @Override protected void onActivityResult(int rq, int rs, Intent d) {
+                  if (rq == 7 && fcb != null) {
+                      Uri[] r = null;
+                      if (rs == RESULT_OK && d != null && d.getData() != null) r = new Uri[]{d.getData()};
+                      fcb.onReceiveValue(r);
+                      fcb = null;
+                  } else {
+                      super.onActivityResult(rq, rs, d);
+                  }
               }
 
               @Override protected void onNewIntent(Intent i) {
@@ -300,6 +435,16 @@ jobs:
 
               @Override public void onBackPressed() {
                   web.evaluateJavascript("if(window.onBack)onBack()", null);
+              }
+
+              void sendNotif(String json) {
+                  String j = json.replace(String.valueOf((char) 0x2028), "\\u2028").replace(String.valueOf((char) 0x2029), "\\u2029");
+                  runOnUiThread(() -> { if (web != null) web.evaluateJavascript("if(window.onNotif)onNotif(" + j + ")", null); });
+              }
+
+              void sendRemoved(String key) {
+                  String j = JSONObject.quote(key);
+                  runOnUiThread(() -> { if (web != null) web.evaluateJavascript("if(window.onNotifRemoved)onNotifRemoved(" + j + ")", null); });
               }
 
               private String b64(Drawable d) {
@@ -351,6 +496,83 @@ jobs:
                   }
                   @JavascriptInterface public void homeSettings() { go(new Intent(Settings.ACTION_HOME_SETTINGS)); }
                   @JavascriptInterface public void systemSettings() { go(new Intent(Settings.ACTION_SETTINGS)); }
+                  @JavascriptInterface public void notifAccess() { go(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+                  @JavascriptInterface public boolean hasNotifAccess() {
+                      String f = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+                      return f != null && f.contains(getPackageName());
+                  }
+                  @JavascriptInterface public String getNotifs() {
+                      JSONArray a = new JSONArray();
+                      NotifService s = NotifService.inst;
+                      if (s != null) {
+                          try {
+                              for (StatusBarNotification x : s.getActiveNotifications()) {
+                                  JSONObject o = NotifService.toJson(x);
+                                  if (o != null) a.put(o);
+                              }
+                          } catch (Exception e) { }
+                      }
+                      return a.toString();
+                  }
+                  @JavascriptInterface public void dismiss(String k) {
+                      NotifService s = NotifService.inst;
+                      if (s != null) { try { s.cancelNotification(k); } catch (Exception e) { } }
+                  }
+                  @JavascriptInterface public void dismissAll() {
+                      NotifService s = NotifService.inst;
+                      if (s != null) { try { s.cancelAllNotifications(); } catch (Exception e) { } }
+                  }
+                  @JavascriptInterface public void fullscreen(boolean on) {
+                      runOnUiThread(() -> {
+                          if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                          else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                      });
+                  }
+              }
+          }
+          PADEOF
+          mkdir -p app/src/main/java/com/example/padlauncher
+          cat > app/src/main/java/com/example/padlauncher/NotifService.java <<'PADEOF'
+          package com.example.padlauncher;
+
+          import android.app.Notification;
+          import android.os.Bundle;
+          import android.service.notification.NotificationListenerService;
+          import android.service.notification.StatusBarNotification;
+          import org.json.JSONObject;
+
+          public class NotifService extends NotificationListenerService {
+              static NotifService inst;
+
+              static JSONObject toJson(StatusBarNotification s) {
+                  try {
+                      Notification n = s.getNotification();
+                      if ((n.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_GROUP_SUMMARY)) != 0) return null;
+                      Bundle e = n.extras;
+                      CharSequence t = e.getCharSequence(Notification.EXTRA_TITLE);
+                      CharSequence x = e.getCharSequence(Notification.EXTRA_TEXT);
+                      if (t == null && x == null) return null;
+                      JSONObject o = new JSONObject();
+                      o.put("key", s.getKey());
+                      o.put("pkg", s.getPackageName());
+                      o.put("title", t == null ? "" : t.toString());
+                      o.put("text", x == null ? "" : x.toString());
+                      return o;
+                  } catch (Exception ex) {
+                      return null;
+                  }
+              }
+
+              @Override public void onListenerConnected() { inst = this; }
+              @Override public void onListenerDisconnected() { if (inst == this) inst = null; }
+
+              @Override public void onNotificationPosted(StatusBarNotification s) {
+                  JSONObject o = toJson(s);
+                  if (o != null && MainActivity.cur != null) MainActivity.cur.sendNotif(o.toString());
+              }
+
+              @Override public void onNotificationRemoved(StatusBarNotification s) {
+                  if (MainActivity.cur != null) MainActivity.cur.sendRemoved(s.getKey());
               }
           }
           PADEOF
