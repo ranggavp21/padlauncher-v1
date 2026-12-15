@@ -1,0 +1,227 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Buat proyek launcher
+        run: |
+          mkdir -p PadLauncher && cd PadLauncher
+          mkdir -p app
+          cat > app/build.gradle.kts <<'PADEOF'
+          plugins { id("com.android.application") }
+          android {
+              namespace = "com.example.padlauncher"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.example.padlauncher"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+          }
+          PADEOF
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'PADEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                  </intent>
+              </queries>
+              <application
+                  android:label="Launcher iPad"
+                  android:icon="@android:drawable/sym_def_app_icon"
+                  android:allowBackup="false"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:stateNotNeeded="true"
+                      android:resumeWhilePausing="true"
+                      android:windowSoftInputMode="adjustPan"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.HOME" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          PADEOF
+          mkdir -p app/src/main/assets
+          cat > app/src/main/assets/launcher.html <<'PADEOF'
+          <!DOCTYPE html>
+          <html lang="id"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <title>Launcher iPad</title>
+          <style>
+          :root{--cols:6;--is:76px;box-sizing:border-box}
+          *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+          html,body{height:100%;margin:0;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:#dbe9ff}
+          body[data-wp=malam]{background:linear-gradient(160deg,#0b1020,#27244d)}
+          body[data-wp=senja]{background:linear-gradient(160deg,#ff9a6b,#c13584 55%,#3b2a7a)}
+          body[data-wp=hijau]{background:linear-gradient(160deg,#0f766e,#14532d)}
+          body:not([data-wp=biru]) #wp{display:none}
+          #wp{position:fixed;inset:0;width:100%;height:100%}
+          .st{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;height:46px;font-weight:600;text-shadow:0 1px 3px rgba(0,20,80,.5)}
+          .st input{width:min(280px,40%);padding:7px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.3);color:#fff;font-size:15px;text-align:center;outline:none;user-select:text}
+          .st input::placeholder{color:rgba(255,255,255,.85)}
+          .st button{border:0;background:rgba(255,255,255,.3);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+          .pages{position:relative;z-index:1;display:flex;height:calc(100% - 46px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+          .pages::-webkit-scrollbar{display:none}
+          .page{flex:0 0 100%;scroll-snap-align:start;padding:16px 4vw 150px;overflow:hidden}
+          .in{max-width:1100px;margin:0 auto}
+          .widgets{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:26px}
+          .w{height:156px;min-width:140px;border-radius:26px;background:rgba(255,255,255,.78);backdrop-filter:blur(24px);color:#111;overflow:hidden;box-shadow:0 8px 28px rgba(10,40,120,.18)}
+          .clk{flex:0 0 156px;display:grid;place-items:center}.clk svg{width:132px;height:132px}
+          .nt{flex:1.3}.nh{background:#f7c948;padding:6px 16px;font-size:14px;font-weight:700}
+          #note{padding:10px 16px;font-size:15px;height:112px;overflow:auto;outline:none;user-select:text}
+          #note:empty:before{content:"Ketuk untuk menulis…";color:#999}
+          .cl{flex:1;padding:14px 18px}.cl small{color:#ff3b30;font-weight:700;font-size:14px}.cl b{display:block;font-size:64px;font-weight:300;line-height:1.05}.cl span{font-size:15px;color:#555}
+          .grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:26px 8px;justify-items:center}
+          .app{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;max-width:120px;position:relative}
+          .ic{width:var(--is);height:var(--is);border-radius:23%;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:calc(var(--is)*.5);box-shadow:0 6px 14px rgba(0,30,100,.28);transition:transform .15s}
+          .ic img{width:100%;height:100%;pointer-events:none}
+          .app:active .ic{transform:scale(.88)}
+          .app span{font-size:13px;text-shadow:0 1px 4px rgba(0,25,90,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+          body.nolabel .app span{display:none}
+          .edit .app{animation:wob .25s infinite alternate;touch-action:none}
+          @keyframes wob{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+          .app.drag{opacity:.25}.ghost{position:fixed;z-index:20;pointer-events:none;width:100px;transform:translate(-50%,-50%) scale(1.12);opacity:.92}
+          .dots{position:fixed;z-index:3;left:0;right:0;bottom:calc(var(--is)*1.2 + 34px);display:flex;justify-content:center;gap:9px}
+          .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}.dots i.on{background:#fff}
+          .dock{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:16px;padding:12px 18px;min-width:120px;min-height:calc(var(--is)*1.05 + 24px);border-radius:36px;background:rgba(255,255,255,.35);backdrop-filter:blur(30px);box-shadow:0 10px 40px rgba(0,30,100,.3)}
+          .dock .app{width:auto}.dock .app span{display:none}
+          .done{display:none;position:fixed;z-index:8;top:8px;right:70px;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:#111;font-weight:600}.edit .done{display:block}
+          .res{display:none;position:fixed;z-index:6;inset:46px 0 0;padding:16px 4vw;background:rgba(15,40,110,.75);backdrop-filter:blur(30px);overflow:auto}.res.on{display:block}
+          .modal{display:none;position:fixed;inset:0;z-index:9;background:rgba(0,10,40,.45);align-items:center;justify-content:center}.modal.on{display:flex}
+          .card{width:min(460px,92vw);max-height:88vh;overflow:auto;border-radius:26px;background:#f7f9ff;color:#111;padding:20px;display:flex;flex-direction:column;gap:12px}
+          .card h2,.card h3{margin:4px 0}.card label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px}.card input[type=range]{width:52%}
+          .card button{border:0;border-radius:14px;padding:13px;font-size:16px;background:#e6ebf6;color:#111}.card .pri{background:#0a84ff;color:#fff}.card .dg{color:#d00}
+          .hl{display:flex;justify-content:space-between;align-items:center;font-size:15px}.hl button{padding:6px 12px}
+          </style></head>
+          <body data-wp="biru">
+          <svg id="wp" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe2ff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="1600" height="1000" fill="url(#bg)"/><g filter="url(#bl)"><path d="M0 0H1000C860 220 560 330 0 640Z" fill="#2a63e0"/><path d="M0 0H720C580 170 320 270 0 460Z" fill="#1747b8"/><path d="M1600 0V520C1400 470 1240 260 1290 0Z" fill="#3b82f6" opacity=".85"/><path d="M-50 800C400 740 900 480 1250 -20" fill="none" stroke="#fff" stroke-width="130" opacity=".9"/><path d="M200 1050C700 900 1200 800 1650 520V1050Z" fill="#8db8ff" opacity=".55"/></g></svg>
+          <div class="st"><span id="tm"></span><input id="q" type="search" placeholder="🔍 Cari aplikasi" autocomplete="off"><button id="gear">⚙</button></div>
+          <button class="done" id="done">Selesai</button>
+          <div class="pages" id="pages"></div>
+          <div class="dots" id="dots"></div>
+          <div class="dock" id="dock"></div>
+          <div class="res" id="res"><div class="grid" id="rg"></div></div>
+          <div class="modal" id="menu"><div class="card"><h3 id="mt"></h3><button id="m1">Info aplikasi</button><button id="m4"></button><button id="m3">Sembunyikan dari layar</button><button class="dg" id="m2">Copot pemasangan</button><button id="mx">Batal</button></div></div>
+          <div class="modal" id="set"><div class="card"><h2>Pengaturan Launcher</h2>
+          <label>Ukuran ikon<input type="range" id="s_is" min="52" max="104"></label>
+          <label>Kolom<input type="range" id="s_cols" min="4" max="9"></label>
+          <label>Baris per halaman<input type="range" id="s_rows" min="3" max="8"></label>
+          <label>Wallpaper<select id="s_wp"><option value="biru">Biru iPad</option><option value="malam">Malam</option><option value="senja">Senja</option><option value="hijau">Hijau</option></select></label>
+          <label>Tampilkan nama aplikasi<input type="checkbox" id="s_lb"></label>
+          <label>Tampilkan widget<input type="checkbox" id="s_wg"></label>
+          <button id="b_edit">Susun &amp; edit ikon</button><button id="b_home">Jadikan launcher default</button><button id="b_sys">Pengaturan sistem</button>
+          <h3>Aplikasi tersembunyi</h3><div id="hl"></div>
+          <button class="dg" id="b_reset">Reset tata letak</button><button class="pri" id="b_close">Tutup</button></div></div>
+          <script>
+          var $=function(i){return document.getElementById(i)};
+          var DEMO=[["YouTube","▶️"],["WhatsApp","💬"],["Chrome","🌐"],["Kamera","📷"],["Galeri","🖼️"],["Musik","🎵"],["Catatan","📝"],["Jam","⏰"],["Kalkulator","🧮"],["Peta","🗺️"],["Mail","✉️"],["File","📁"],["Game","🎮"],["Toko","🛍️"]].map(function(a){return {pkg:"demo."+a[0],name:a[0],icon:a[1]}});
+          var DEF={order:[],dock:[],hidden:{},cols:6,is:76,rows:5,labels:1,widgets:1,wp:"biru",di:0};
+          var cfg=Object.assign({},DEF);try{Object.assign(cfg,JSON.parse(localStorage.getItem("cfg")||"{}"))}catch(e){}
+          var APPS=[];
+          function save(){try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch(e){}}
+          function byPkg(p){return APPS.filter(function(a){return a.pkg===p})[0]}
+          function refreshApps(){
+            try{APPS=window.Android?JSON.parse(Android.getApps()):DEMO}catch(e){APPS=DEMO}
+            var k={};APPS.forEach(function(a){k[a.pkg]=1});
+            cfg.order=cfg.order.filter(function(p){return k[p]});cfg.dock=cfg.dock.filter(function(p){return k[p]});
+            APPS.forEach(function(a){if(cfg.order.indexOf(a.pkg)<0&&cfg.dock.indexOf(a.pkg)<0)cfg.order.push(a.pkg)});
+            if(!cfg.di){cfg.di=1;var pref=["com.google.android.dialer","com.android.dialer","com.android.mms","com.google.android.apps.messaging","com.android.chrome","com.google.android.youtube","com.whatsapp","com.miui.gallery","com.android.camera"];
+              var d=pref.filter(function(p){return k[p]});if(!d.length)d=cfg.order.slice(0,4);
+              cfg.dock=d.slice(0,7);cfg.order=cfg.order.filter(function(p){return cfg.dock.indexOf(p)<0})}
+            save();render()}
+          function tile(a){var e=document.createElement("div");e.className="app";e.dataset.pkg=a.pkg;
+            e.innerHTML='<div class="ic">'+(a.icon.indexOf("data:")==0?'<img src="'+a.icon+'">':a.icon)+'</div><span></span>';e.lastChild.textContent=a.name;return e}
+          var CK='<circle cx="50" cy="50" r="47" fill="#fff" stroke="#e5e5ea" stroke-width="2"/>';
+          for(var i=0;i<12;i++){var r=i*Math.PI/6;CK+='<line x1="'+(50+38*Math.sin(r)).toFixed(1)+'" y1="'+(50-38*Math.cos(r)).toFixed(1)+'" x2="'+(50+43*Math.sin(r)).toFixed(1)+'" y2="'+(50-43*Math.cos(r)).toFixed(1)+'" stroke="#222" stroke-width="'+(i%3?1.2:2.4)+'"/>'}
+          CK+='<line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#111" stroke-width="4" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="16" stroke="#111" stroke-width="3" stroke-linecap="round"/><line id="sh" x1="50" y1="56" x2="50" y2="12" stroke="#ff9500" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ff9500"/>';
+          function W(){var d=document.createElement("div");d.className="widgets";
+            d.innerHTML='<div class="w clk"><svg viewBox="0 0 100 100">'+CK+'</svg></div><div class="w nt"><div class="nh">Catatan</div><div id="note" contenteditable="true"></div></div><div class="w cl"><small id="dw"></small><b id="dn"></b><span id="dm"></span></div>';
+            var n=d.querySelector("#note");try{n.textContent=localStorage.getItem("note")||""}catch(e){}
+            n.oninput=function(){try{localStorage.setItem("note",n.textContent)}catch(e){}};return d}
+          function render(){
+            document.body.dataset.wp=cfg.wp;document.body.classList.toggle("nolabel",!cfg.labels);
+            var st=document.documentElement.style;st.setProperty("--cols",cfg.cols);st.setProperty("--is",cfg.is+"px");
+            var list=cfg.order.filter(function(p){return !cfg.hidden[p]}).map(byPkg).filter(Boolean);
+            var pg=$("pages");pg.innerHTML="";var i=0,n=0;
+            while(i<list.length||n==0){
+              var cap=cfg.cols*((n==0&&cfg.widgets)?Math.max(1,cfg.rows-2):cfg.rows);
+              var p=document.createElement("div");p.className="page";var w=document.createElement("div");w.className="in";
+              if(n==0&&cfg.widgets)w.appendChild(W());
+              var g=document.createElement("div");g.className="grid";list.slice(i,i+cap).forEach(function(a){g.appendChild(tile(a))});
+              w.appendChild(g);p.appendChild(w);pg.appendChild(p);i+=cap;n++}
+            var d=$("dots");d.innerHTML="";for(var k=0;k<n;k++)d.appendChild(document.createElement("i"));d.firstChild.className="on";
+            var dk=$("dock");dk.innerHTML="";cfg.dock.map(byPkg).filter(Boolean).forEach(function(a){dk.appendChild(tile(a))});
+            tick()}
+          function tick(){var t=new Date(),s=t.getSeconds(),m=t.getMinutes(),h=t.getHours();
+            function rot(id,d){var e=$(id);if(e)e.setAttribute("transform","rotate("+d+" 50 50)")}
+            rot("sh",s*6);rot("mh",m*6+s/10);rot("hh",(h%12)*30+m/2);
+            $("tm").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);
+            if($("dw")){$("dw").textContent=t.toLocaleDateString("id-ID",{weekday:"long"}).toUpperCase();$("dn").textContent=t.getDate();$("dm").textContent=t.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}}
+          setInterval(tick,1000);
+          function editing(){return document.body.classList.contains("edit")}
+          function edit(v){document.body.classList.toggle("edit",v)}
+          function launch(p){if(window.Android)Android.launch(p);$("q").value="";$("res").classList.remove("on")}
+          var cur=null;
+          function openMenu(p){var a=byPkg(p);cur=p;$("mt").textContent=a.name;
+            $("m4").textContent=cfg.dock.indexOf(p)<0?"Pindahkan ke dock":"Pindahkan ke layar utama";$("menu").classList.add("on")}
+          $("mx").onclick=function(){$("menu").classList.remove("on")};
+          $("m1").onclick=function(){if(window.Android)Android.appInfo(cur)};
+          $("m2").onclick=function(){if(window.Android)Android.uninstall(cur);$("menu").classList.remove("on")};
+          $("m3").onclick=function(){cfg.hidden[cur]=1;save();$("menu").classList.remove("on");render()};
+          $("m4").onclick=function(){var inD=cfg.dock.indexOf(cur)>=0;cfg.dock=cfg.dock.filter(function(p){return p!=cur});cfg.order=cfg.order.filter(function(p){return p!=cur});
+            if(inD)cfg.order.push(cur);else if(cfg.dock.length<7)cfg.dock.push(cur);else cfg.order.push(cur);
+            save();$("menu").classList.remove("on");render()};
+          var D=null;
+          document.addEventListener("pointerdown",function(e){var a=e.target.closest(".app");if(!a)return;
+            D={a:a,x:e.clientX,y:e.clientY,drag:0,long:0,t:null};
+            if(!editing())D.t=setTimeout(function(){D.t=null;D.long=1;edit(true)},550)});
+          document.addEventListener("pointermove",function(e){if(!D)return;
+            var dd=Math.abs(e.clientX-D.x)+Math.abs(e.clientY-D.y);
+            if(dd>12&&D.t){clearTimeout(D.t);D.t=null}
+            if(editing()&&dd>12&&!D.drag){D.drag=1;D.a.classList.add("drag");D.g=D.a.cloneNode(true);D.g.className="app ghost";document.body.appendChild(D.g)}
+            if(D.drag){D.g.style.left=e.clientX+"px";D.g.style.top=e.clientY+"px";
+              if(e.clientX<70)$("pages").scrollBy(-40,0);else if(e.clientX>innerWidth-70)$("pages").scrollBy(40,0)}});
+          document.addEventListener("pointercancel",function(){if(D){clearTimeout(D.t);if(D.g)D.g.remove();D=null;render()}});
+          document.addEventListener("pointerup",function(e){if(!D)return;var d=D;D=null;clearTimeout(d.t);
+            if(d.drag){d.g.remove();drop(d,e.clientX,e.clientY);return}
+            if(d.long)return;
+            if(editing())openMenu(d.a.dataset.pkg);else launch(d.a.dataset.pkg)});
+          function drop(d,x,y){var t=document.elementFromPoint(x,y),tg=t&&t.closest(".app"),inDock=t&&t.closest("#dock"),pkg=d.a.dataset.pkg;
+            if(tg===d.a)return render();
+            if(inDock&&cfg.dock.length>=7&&cfg.dock.indexOf(pkg)<0)return render();
+            cfg.order=cfg.order.filter(function(p){return p!=pkg});cfg.dock=cfg.dock.filter(function(p){return p!=pkg});
+            var L=inDock?cfg.dock:cfg.order,i=tg?L.indexOf(tg.dataset.pkg):-1;
+            if(i<0)L.push(pkg);else L.splice(i,0,pkg);
+            save();render()}
+          $("pages").onscroll=function(){var i=Math.round(this.scrollLeft/this.clientWidth);[].forEach.call($("dots").children,function(n,k){n.className=k===i?"on":""})};
+          $("done").onclick=function(){edit(false)};
+          $("q").oninput=function(){var s=this.value.toLowerCase().trim(),rg=$("rg");rg.innerHTML="";
+            if(!s)return $("res").classList.remove("on");$("res").classList.add("on");
+            APPS.forEach(function(a){if(!cfg.hidden[a.pkg]&&a.name.toLowerCase().indexOf(s)>-1)rg.appendChild(tile(a))})};
+          function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});$("res").classList.remove("on");$("q").value="";edit(false);$("pages").scrollTo({left:0,behavior:"smooth"})}
+          function onBack(){goHome()}
+          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_lb").checked=!!cfg.labels;$("
