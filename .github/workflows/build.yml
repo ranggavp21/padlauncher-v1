@@ -224,4 +224,152 @@ jobs:
             APPS.forEach(function(a){if(!cfg.hidden[a.pkg]&&a.name.toLowerCase().indexOf(s)>-1)rg.appendChild(tile(a))})};
           function goHome(){["set","menu"].forEach(function(i){$(i).classList.remove("on")});$("res").classList.remove("on");$("q").value="";edit(false);$("pages").scrollTo({left:0,behavior:"smooth"})}
           function onBack(){goHome()}
-          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_lb").checked=!!cfg.labels;$("
+          function openSet(){$("s_is").value=cfg.is;$("s_cols").value=cfg.cols;$("s_rows").value=cfg.rows;$("s_wp").value=cfg.wp;$("s_lb").checked=!!cfg.labels;$("s_wg").checked=!!cfg.widgets;
+            var h=$("hl");h.innerHTML="";var ks=Object.keys(cfg.hidden).filter(function(p){return byPkg(p)});
+            if(!ks.length)h.textContent="Tidak ada.";
+            ks.forEach(function(p){var r=document.createElement("div");r.className="hl";var s=document.createElement("span");s.textContent=byPkg(p).name;var b=document.createElement("button");b.textContent="Tampilkan";
+              b.onclick=function(){delete cfg.hidden[p];save();render();openSet()};r.appendChild(s);r.appendChild(b);h.appendChild(r)});
+            $("set").classList.add("on")}
+          $("gear").onclick=openSet;$("b_close").onclick=function(){$("set").classList.remove("on")};
+          $("s_is").oninput=function(){cfg.is=+this.value;document.documentElement.style.setProperty("--is",cfg.is+"px");save()};
+          $("s_cols").onchange=function(){cfg.cols=+this.value;save();render()};
+          $("s_rows").onchange=function(){cfg.rows=+this.value;save();render()};
+          $("s_wp").onchange=function(){cfg.wp=this.value;save();render()};
+          $("s_lb").onchange=function(){cfg.labels=this.checked?1:0;save();render()};
+          $("s_wg").onchange=function(){cfg.widgets=this.checked?1:0;save();render()};
+          $("b_edit").onclick=function(){$("set").classList.remove("on");edit(true)};
+          $("b_home").onclick=function(){if(window.Android)Android.homeSettings()};
+          $("b_sys").onclick=function(){if(window.Android)Android.systemSettings()};
+          $("b_reset").onclick=function(){cfg=Object.assign({},DEF,{hidden:{},order:[],dock:[]});save();$("set").classList.remove("on");refreshApps()};
+          refreshApps();
+          </script></body></html>
+          PADEOF
+          mkdir -p app/src/main/java/com/example/padlauncher
+          cat > app/src/main/java/com/example/padlauncher/MainActivity.java <<'PADEOF'
+          package com.example.padlauncher;
+
+          import android.annotation.SuppressLint;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.Canvas;
+          import android.graphics.drawable.AdaptiveIconDrawable;
+          import android.graphics.drawable.Drawable;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.util.Base64;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.ByteArrayOutputStream;
+          import java.util.Collections;
+          import java.util.List;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+
+              @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  web = new WebView(this);
+                  web.setBackgroundColor(0xFF1F5FD6);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  web.setWebViewClient(new WebViewClient());
+                  web.addJavascriptInterface(new Bridge(), "Android");
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/launcher.html");
+              }
+
+              @Override protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  web.evaluateJavascript("if(window.goHome)goHome()", null);
+              }
+
+              @Override protected void onResume() {
+                  super.onResume();
+                  web.evaluateJavascript("if(window.refreshApps)refreshApps()", null);
+              }
+
+              @Override public void onBackPressed() {
+                  web.evaluateJavascript("if(window.onBack)onBack()", null);
+              }
+
+              private String b64(Drawable d) {
+                  int n = 108;
+                  Bitmap bm = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+                  Canvas c = new Canvas(bm);
+                  if (d instanceof AdaptiveIconDrawable) d.setBounds(-n / 6, -n / 6, n + n / 6, n + n / 6);
+                  else d.setBounds(0, 0, n, n);
+                  d.draw(c);
+                  ByteArrayOutputStream o = new ByteArrayOutputStream();
+                  bm.compress(Bitmap.CompressFormat.PNG, 100, o);
+                  return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+              }
+
+              private void go(Intent i) {
+                  runOnUiThread(() -> { try { startActivity(i); } catch (Exception e) { } });
+              }
+
+              class Bridge {
+                  @JavascriptInterface public String getApps() {
+                      PackageManager pm = getPackageManager();
+                      Intent q = new Intent(Intent.ACTION_MAIN, null);
+                      q.addCategory(Intent.CATEGORY_LAUNCHER);
+                      List<ResolveInfo> l = pm.queryIntentActivities(q, 0);
+                      Collections.sort(l, new ResolveInfo.DisplayNameComparator(pm));
+                      JSONArray a = new JSONArray();
+                      try {
+                          for (ResolveInfo r : l) {
+                              String p = r.activityInfo.packageName;
+                              if (p.equals(getPackageName())) continue;
+                              JSONObject o = new JSONObject();
+                              o.put("pkg", p);
+                              o.put("name", r.loadLabel(pm).toString());
+                              o.put("icon", b64(r.loadIcon(pm)));
+                              a.put(o);
+                          }
+                      } catch (Exception e) { }
+                      return a.toString();
+                  }
+                  @JavascriptInterface public void launch(String p) {
+                      Intent i = getPackageManager().getLaunchIntentForPackage(p);
+                      if (i != null) go(i);
+                  }
+                  @JavascriptInterface public void appInfo(String p) {
+                      go(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p)));
+                  }
+                  @JavascriptInterface public void uninstall(String p) {
+                      go(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + p)));
+                  }
+                  @JavascriptInterface public void homeSettings() { go(new Intent(Settings.ACTION_HOME_SETTINGS)); }
+                  @JavascriptInterface public void systemSettings() { go(new Intent(Settings.ACTION_SETTINGS)); }
+              }
+          }
+          PADEOF
+          cat > build.gradle.kts <<'PADEOF'
+          plugins { id("com.android.application") version "8.5.2" apply false }
+          PADEOF
+          cat > gradle.properties <<'PADEOF'
+          org.gradle.jvmargs=-Xmx2048m
+          PADEOF
+          cat > settings.gradle.kts <<'PADEOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "PadLauncher"
+          include(":app")
+          PADEOF
+      - name: Build APK
+        working-directory: PadLauncher
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PadLauncher-APK
+          path: PadLauncher/app/build/outputs/apk/debug/app-debug.apk
